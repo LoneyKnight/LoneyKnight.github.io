@@ -200,6 +200,39 @@
   border-radius: 2px;
 }
 
+.code-plaque {
+  margin: 1.5rem 0 1.8rem;
+  background: rgba(11, 9, 15, 0.95);
+  border: 1px solid var(--gold-hairline);
+  overflow-x: auto;
+}
+
+.code-plaque-bar {
+  padding: 0.45rem 1.1rem;
+  border-bottom: 1px solid var(--gold-hairline-soft);
+  background: rgba(201, 164, 92, 0.06);
+  font-family: var(--font-roman);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-primary);
+  text-transform: uppercase;
+}
+
+.code-plaque pre {
+  margin: 0;
+  padding: 1.15rem 1.3rem;
+  overflow-x: auto;
+  line-height: 1.68;
+}
+
+.code-plaque pre code {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-ivory);
+  font-size: 0.86rem;
+}
+
 /* Callout & Key Takeaway Plaque */
 .callout-plaque {
   margin: 1.8rem 0;

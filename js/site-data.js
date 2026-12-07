@@ -130,6 +130,20 @@ window.LONEYKNIGHT_DATA = {
         'A frame-by-frame engineering breakdown of Verse Project: 3-layer physicalized combiner HUDs, collimation & ray-plane target projection, handheld AR capture, and zero-fill-light NASA-style space optics.',
       url: './posts/verse-project-hud-rendering.html',
     },
+    {
+      title: 'maneki-vfx 架构拆解：声明式 JSON→GLSL 特效与 AI 视觉闭环',
+      titleEn: 'Dissecting maneki-vfx: Declarative JSON-to-GLSL VFX & AI Visual Loop',
+      date: '2026.12.07',
+      tag: 'VFX 与工具链',
+      tagEn: 'VFX & Tooling',
+      readTime: '7 分钟',
+      readTimeEn: '7 min read',
+      summary:
+        '深度剖析面向 Godot 4 的开源特效系统 maneki-vfx：单一事实源的 JSON→GLSL 编译管线、零模拟纯时间函数粒子数学模型、接触表驱动的多模态 Agent 视觉自检闭环，以及生产级工程细节与边界。',
+      summaryEn:
+        'An architectural teardown of maneki-vfx for Godot 4: single-source JSON-to-GLSL compilation, simulation-free analytic vertex-shader particles, contact-sheet multimodal agent loops, and production trade-offs.',
+      url: './posts/maneki-vfx-architecture.html',
+    },
   ],
 
   /**
