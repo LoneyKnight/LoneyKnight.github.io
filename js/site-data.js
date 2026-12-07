@@ -1,9 +1,12 @@
 /**
- * LoneyKnight — Site Copy, Codex & Future Extension Data
+ * LoneyKnight — Site Copy, Articles & Future Repository Hook
  *
- * 【后续扩展说明】
- * 当前 ARTICLES（文章）与 REPOSITORIES（仓库）均为空数组，页面不会渲染任何文章或仓库模块。
- * 日后若需展示，只需按下方注释格式填入条目，页面会自动以配套的中世纪哥特风格呈现对应板块与导航。
+ * 【新增文章方式】
+ * 1. 在 posts/ 目录下新建文章页面（可参考 posts/verse-project-hud-rendering.html）。
+ * 2. 在下方 articles 数组顶部追加一条记录即可，首页「文章」板块会自动渲染。
+ *
+ * 【后续展示仓库方式】
+ * repositories 当前为空数组，页面不会显示任何仓库模块；填入条目后将自动显现。
  */
 
 window.LONEYKNIGHT_DATA = {
@@ -15,203 +18,168 @@ window.LONEYKNIGHT_DATA = {
 
   i18n: {
     zh: {
-      pageTitle: 'LoneyKnight · 孤骑圣殿',
+      pageTitle: 'LoneyKnight · 个人主页',
       skipToContent: '跳至正文',
-      vigilHearth: '炉火守望',
-      vigilMoon: '寒月孤守',
-      vigilToggleLabel: '切换守望光影模式',
+      navArticles: '文章',
+      vigilHearth: '炉火',
+      vigilMoon: '寒月',
+      vigilToggleLabel: '切换炉火/寒月光影模式',
       langToggleLabel: 'Switch to English',
       githubNav: 'GitHub',
+
       heroKickerPrefix: 'ANNO DOMINI',
-      heroKickerSuffix: 'SOLUS IN VIGILIA',
-      heroEpithet: '孤骑圣殿 · 独行骑士之境',
-      heroQuote: '孤骑独行，铁甲未冷；于暗夜守望，向星火长征。',
-      heroEnter: '步入圣殿',
-      heroGithub: '前往 GitHub 领地',
-      scrollCue: '向下览阅',
+      heroKickerSuffix: 'LONEYKNIGHT',
+      heroEpithet: 'LONEYKNIGHT · 个人笔记与居所',
+      heroQuote: '在暗夜与炉火之间，记录技术拆解、造物心得与随想。',
+      heroEnter: '阅读文章',
+      heroGithub: 'GitHub',
+      scrollCue: '文章列表',
 
-      codexKicker: 'CODEX MILITIS',
-      codexTitle: '孤骑三誓',
-      codexLead: '以沉默铸甲，以笃志磨锋。无需喧哗加冕，独行本身即是骑士的徽记。',
-      armoryCaptionTitle: '盾与长剑 · SCUTUM ET GLADIUS',
-      armoryCaptionSub: '黑钢纹章 · 孤星与新月之下',
-
-      oaths: [
-        {
-          numeral: 'I',
-          latin: 'VIGILIA',
-          title: '孤守 · 清明之境',
-          body: '独行并非遗世，而是站在高墙与霜夜之间，于喧嚣之外守住一颗不被风雪动摇的剑心。',
-        },
-        {
-          numeral: 'II',
-          latin: 'FERRUM',
-          title: '淬炼 · 百锻成锋',
-          body: '如黑钢历暗火反复折叠锻打，不求浮华速成，唯以时间、克制与笃志雕琢每一寸造物。',
-        },
-        {
-          numeral: 'III',
-          latin: 'LUMEN',
-          title: '秉烛 · 长夜微光',
-          body: '纵使前路漫漫如无垠黑夜，亦愿于案前燃起一盏不灭之烛，照亮行者与后来者的方向。',
-        },
-      ],
+      chroniclesKicker: 'CHRONICLES',
+      chroniclesTitle: '文章',
+      chroniclesLead: '关于图形渲染、游戏机制与工程实践的拆解记录，不定期更新。',
+      readMore: '阅读全文',
+      armoryCaptionTitle: 'LONEYKNIGHT · ARMORY',
+      armoryCaptionSub: '孤星与新月纹章',
 
       sigillumKicker: 'SIGILLUM ET HOROLOGIUM',
-      sigillumTitle: '守望台与骑士蜡印',
+      sigillumTitle: '天象与火漆印记',
       moonLabel: '今夜月相',
-      watchLabel: '圣时更漏',
+      watchLabel: '中世纪圣时',
       yearLabel: '纪年',
-      sealHint: '轻触绯红火漆印章，启封下一则骑士箴言',
-      sealAria: '启封下一则骑士箴言',
+      sealHint: '轻触火漆印章，切换一则古典拉丁格言',
+      sealAria: '切换下一则古典拉丁格言',
 
-      gateKicker: 'PORTA ARCIUM',
-      gateTitle: '孤骑之门',
-      gateSubtitle: '城门常掩，唯火光不熄。若欲寻踪，可至北方星野之 GitHub 领地。',
-      gateGithubBtn: '踏入 GitHub 领地',
-      gateCopyBtn: '拓印骑士名号',
-      toastCopied: '已拓印名号：LoneyKnight',
-      toastModeHearth: '已燃起炉火守望',
-      toastModeMoon: '已切换至寒月孤守',
+      gateKicker: 'PORTA',
+      gateTitle: '更多与联系',
+      gateSubtitle: '日常代码实验与开源足迹，皆收录于 GitHub 主页。',
+      gateGithubBtn: '前往 GitHub',
+      gateCopyBtn: '复制 ID',
+      toastCopied: '已复制：LoneyKnight',
+      toastModeHearth: '已切换至炉火氛围',
+      toastModeMoon: '已切换至寒月氛围',
 
-      articlesKicker: 'CHRONICA',
-      articlesTitle: '编年史 · 纪事',
       reposKicker: 'ARMAMENTARIUM',
-      reposTitle: '兵工厂 · 器物',
-      navCodex: '信条',
-      navSigillum: '箴言',
-      navArticles: '纪事',
-      navRepos: '兵工厂',
+      reposTitle: '项目与仓库',
+      navRepos: '仓库',
     },
 
     en: {
-      pageTitle: 'LoneyKnight · The Solitary Keep',
+      pageTitle: 'LoneyKnight · Personal Keep',
       skipToContent: 'Skip to main content',
-      vigilHearth: 'Hearth Vigil',
-      vigilMoon: 'Moonlit Watch',
-      vigilToggleLabel: 'Toggle vigil lighting atmosphere',
+      navArticles: 'Chronicles',
+      vigilHearth: 'Hearth',
+      vigilMoon: 'Moonlit',
+      vigilToggleLabel: 'Toggle hearth or moonlit lighting',
       langToggleLabel: '切换为中文',
       githubNav: 'GitHub',
+
       heroKickerPrefix: 'ANNO DOMINI',
-      heroKickerSuffix: 'SOLUS IN VIGILIA',
-      heroEpithet: 'THE SOLITARY KEEP OF LONEYKNIGHT',
-      heroQuote: 'Alone upon the parapet, steel unbroken — keeping vigil through the long night.',
-      heroEnter: 'Enter the Keep',
-      heroGithub: 'Visit GitHub Realm',
-      scrollCue: 'Descend',
+      heroKickerSuffix: 'LONEYKNIGHT',
+      heroEpithet: 'THE PERSONAL KEEP OF LONEYKNIGHT',
+      heroQuote: 'A quiet dark-medieval home for graphics breakdowns, engineering notes, and craft.',
+      heroEnter: 'Read Chronicles',
+      heroGithub: 'GitHub',
+      scrollCue: 'Chronicles',
 
-      codexKicker: 'CODEX MILITIS',
-      codexTitle: 'The Three Oaths',
-      codexLead: 'Tempered in silence, bound by craft. No banner of clamor is needed where quiet resolve stands watch.',
-      armoryCaptionTitle: 'SCUTUM ET GLADIUS',
-      armoryCaptionSub: 'Blackened Steel · Beneath the Lone Star & Crescent',
-
-      oaths: [
-        {
-          numeral: 'I',
-          latin: 'VIGILIA',
-          title: 'Vigil · Clarity in Solitude',
-          body: 'To walk alone is not exile; it is the quiet parapet where focus remains unclouded by the noise below.',
-        },
-        {
-          numeral: 'II',
-          latin: 'FERRUM',
-          title: 'Iron · Tempered by Fire',
-          body: 'Like folded steel shaped by patient blows, enduring craft is forged through discipline, restraint, and fire.',
-        },
-        {
-          numeral: 'III',
-          latin: 'LUMEN',
-          title: 'Lantern · Ember in the Dark',
-          body: 'Though the night stretches vast and cold, one steady flame held aloft is enough to defy the shadow.',
-        },
-      ],
+      chroniclesKicker: 'CHRONICLES',
+      chroniclesTitle: 'Articles',
+      chroniclesLead: 'Technical notes on rendering, game systems, and engineering craft — updated over time.',
+      readMore: 'Read Article',
+      armoryCaptionTitle: 'LONEYKNIGHT · ARMORY',
+      armoryCaptionSub: 'Lone Star & Crescent Crest',
 
       sigillumKicker: 'SIGILLUM ET HOROLOGIUM',
-      sigillumTitle: 'The Watchtower & Royal Seal',
+      sigillumTitle: 'Watchtower & Wax Seal',
       moonLabel: 'Lunar Phase',
       watchLabel: 'Canonical Hour',
       yearLabel: 'Era',
-      sealHint: 'Press the crimson wax seal to unseal another maxim',
-      sealAria: 'Unseal next knight maxim',
+      sealHint: 'Press the crimson wax seal to reveal another classical maxim',
+      sealAria: 'Reveal next classical maxim',
 
-      gateKicker: 'PORTA ARCIUM',
-      gateTitle: 'Gate of the Keep',
-      gateSubtitle: 'The iron gate rests quiet, yet the hearth never dies. Find the knight’s banner upon GitHub.',
-      gateGithubBtn: 'Enter GitHub Realm',
-      gateCopyBtn: 'Inscribe Handle',
-      toastCopied: 'Sigil inscribed: LoneyKnight',
-      toastModeHearth: 'Hearth Vigil kindled',
-      toastModeMoon: 'Moonlit Watch awakened',
+      gateKicker: 'PORTA',
+      gateTitle: 'Elsewhere',
+      gateSubtitle: 'Code experiments and open-source work live on GitHub.',
+      gateGithubBtn: 'Visit GitHub',
+      gateCopyBtn: 'Copy Handle',
+      toastCopied: 'Copied: LoneyKnight',
+      toastModeHearth: 'Switched to Hearth lighting',
+      toastModeMoon: 'Switched to Moonlit lighting',
 
-      articlesKicker: 'CHRONICA',
-      articlesTitle: 'Chronicles',
       reposKicker: 'ARMAMENTARIUM',
-      reposTitle: 'The Armory',
-      navCodex: 'Codex',
-      navSigillum: 'Sigil',
-      navArticles: 'Chronicles',
-      navRepos: 'Armory',
+      reposTitle: 'Repositories',
+      navRepos: 'Repos',
     },
   },
 
-  maxims: [
+  /**
+   * 文章列表（首页第二板块直接渲染）
+   */
+  articles: [
     {
-      latin: 'Solus sed invictus; in silentio acuitur ferrum.',
-      zh: '孤身独行，永不屈服；利刃常于静默中淬锋。',
-      en: 'Alone yet unconquered; it is in silence that iron finds its edge.',
-    },
-    {
-      latin: 'Per umbram ad stellas, vigilans usque ad auroram.',
-      zh: '穿行幽暗而赴星辰，秉剑长守直至破晓。',
-      en: 'Through shadow toward the stars, keeping watch until the dawn.',
-    },
-    {
-      latin: 'Non clamor, sed constantia turrim servat.',
-      zh: '守护高塔者非喧嚣之声，唯恒常不移之志。',
-      en: 'It is not clamor, but steadfastness, that guards the tower.',
-    },
-    {
-      latin: 'Ignis probat aurum, solitudo probat equitem.',
-      zh: '烈火试真金，孤夜试骑士。',
-      en: 'Fire proves the gold; solitude proves the knight.',
-    },
-    {
-      latin: 'Sub luna frigida, cor ardens numquam dormit.',
-      zh: '寒月如霜，唯胸中余火未曾熄灭。',
-      en: 'Beneath a frostbound moon, a watchful hearth never sleeps.',
-    },
-    {
-      latin: 'Manus super capulum, oculi ad horizontem.',
-      zh: '手按剑柄而心无波澜，目望远方以候黎明。',
-      en: 'Hand calm upon the hilt, eyes fixed upon the distant horizon.',
-    },
-    {
-      latin: 'Parva lucerna noctem immensam non timet.',
-      zh: '一豆微灯，何惧漫漫长夜。',
-      en: 'A single steady lantern does not fear the boundless night.',
+      title: '《Verse Project》物理化 HUD 与太空硬写实渲染拆解',
+      titleEn: 'Dissecting Verse Project: Physicalized HUD & Space Photorealism',
+      date: '2026.12.08',
+      tag: '图形与渲染',
+      tagEn: 'Rendering',
+      readTime: '8 分钟',
+      readTimeEn: '8 min read',
+      summary:
+        '从一段 17 秒实机演示逐帧拆解：3D 组合玻璃平显的三层叠加渲染、准直投影与射线求交去视差数学、手持平板 AR 通道，以及“零假补光”下的 NASA 级太空光学摄影管线。',
+      summaryEn:
+        'A frame-by-frame engineering breakdown of Verse Project: 3-layer physicalized combiner HUDs, collimation & ray-plane target projection, handheld AR capture, and zero-fill-light NASA-style space optics.',
+      url: './posts/verse-project-hud-rendering.html',
     },
   ],
 
   /**
-   * 未来添加文章时在此填入对象（留空则页面完全不展示任何文章模块）：
-   * {
-   *   title: '文章标题',
-   *   date: '2026-12-08',
-   *   summary: '简短摘要...',
-   *   url: './posts/example.html',
-   *   tag: 'Chronicle'
-   * }
+   * 古典拉丁格言（点击绯红火漆蜡印轮换）
    */
-  articles: [],
+  maxims: [
+    {
+      latin: 'Festina lente.',
+      zh: '缓步致远，欲速不达。',
+      en: 'Make haste slowly.',
+    },
+    {
+      latin: 'Per aspera ad astra.',
+      zh: '循此苦旅，以达星辰。',
+      en: 'Through hardships to the stars.',
+    },
+    {
+      latin: 'Fortis in arduis.',
+      zh: '身处逆境，愈加坚毅。',
+      en: 'Strong in difficulties.',
+    },
+    {
+      latin: 'Faber est suae quisque fortunae.',
+      zh: '每个人都是自己命运的铁匠。',
+      en: 'Every person is the smith of their own fortune.',
+    },
+    {
+      latin: 'Lux in tenebris.',
+      zh: '微光自暗夜生。',
+      en: 'Light within darkness.',
+    },
+    {
+      latin: 'Non progredi est regredi.',
+      zh: '不进则退，行而不辍。',
+      en: 'Not to advance is to fall back.',
+    },
+    {
+      latin: 'Solus sed invictus.',
+      zh: '独行亦不屈。',
+      en: 'Alone, yet unconquered.',
+    },
+  ],
 
   /**
-   * 未来添加仓库时在此填入对象（留空则页面完全不展示任何仓库模块）：
+   * 仓库列表：留空则页面完全不展示任何仓库模块
    * {
    *   name: 'repo-name',
    *   description: '项目简介...',
    *   url: 'https://github.com/LoneyKnight/repo-name',
-   *   craft: 'Rust / Godot'
+   *   craft: 'Godot / Rust'
    * }
    */
   repositories: [],

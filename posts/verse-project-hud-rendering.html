@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070608">
+  <title>《Verse Project》物理化 HUD 与太空硬写实渲染拆解 · LoneyKnight</title>
+  <meta name="description" content="从逐帧画面拆解 UE5 硬核太空模拟 MMO《Verse Project》的 3D 硬件组合平显（Combiner HUD）、无视差准直投影、手持平板 AR 与 NASA 级真空写实光影管线。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="《Verse Project》物理化 HUD 与太空硬写实渲染拆解">
+  <meta property="og:description" content="放弃传统 2D 游戏 UI 与讨好式环境补光：拆解物理化玻璃平显、准直投影数学与太空硬写实摄影管线。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="candle-aura" aria-hidden="true"></div>
+  <div class="vellum-grain" aria-hidden="true"></div>
+
+  <header class="site-header is-scrolled" id="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
+        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
+          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">LONEYKNIGHT</span>
+      </a>
+
+      <nav class="header-actions" aria-label="文章页导航">
+        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
+        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
+          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="pill-text" id="article-vigil-label">炉火</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <article class="article-shell">
+      <a class="article-back" href="../index.html#chronicles">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>返回首页 · CHRONICLES</span>
+      </a>
+
+      <header class="article-hero">
+        <span class="rivet rivet--tl" aria-hidden="true"></span>
+        <span class="rivet rivet--tr" aria-hidden="true"></span>
+        <span class="rivet rivet--bl" aria-hidden="true"></span>
+        <span class="rivet rivet--br" aria-hidden="true"></span>
+
+        <div class="article-meta-row">
+          <span class="article-tag">图形与渲染</span>
+          <span>CHRONICLE I</span>
+          <span class="article-dot">·</span>
+          <time datetime="2026-12-08">2026.12.08</time>
+          <span class="article-dot">·</span>
+          <span>约 8 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title">《Verse Project》物理化 HUD 与太空硬写实渲染拆解</h1>
+        <p class="article-lead">
+          独立工作室 Synthes Games 基于 Unreal Engine 5（叠加自研 1:1 太阳系大世界底座）打造的硬核太空模拟 MMO《Verse Project》，在一段短短 17 秒的演示里呈现出极高的工业辨识度。本文结合逐帧观察，从「物理硬件化叙事内平显」与「太空光学摄影级写实渲染」两个维度，拆解其背后的图形工程与实现思路。
+        </p>
+
+        <div class="article-source">
+          <span>参考影像来源：</span>
+          <a href="https://x.com/stmatomato/status/2129878080378327446" target="_blank" rel="noopener noreferrer">
+            x.com/stmatomato/status/2129878080378327446
+          </a>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="callout-plaque">
+          <p class="callout-title">CORE INSIGHT · 核心结论</p>
+          <p>
+            《Verse Project》之所以一眼就有区别于常规科幻游戏的质感，核心在于两项极度克制的反常规决策：<strong>一是彻底放弃传统 2D 屏幕贴片 UI，把 HUD 做成受光、遮挡、带污渍与惯性的 3D 物理组合玻璃平显；二是放弃“讨好玩家视线”的假环境补光，严格复刻真实真空的极端光比与光学镜头响应。</strong>
+          </p>
+        </div>
+
+        <h2><span class="sec-num">I.</span>物理化 HUD 的设计与工程实现</h2>
+
+        <p>
+          演示片段中展示了两套高度一致的 <strong>Diegetic UI（叙事内界面）</strong>：前 7 秒的<strong>座舱独立悬装玻璃平显（Combiner HUD）</strong>，以及后段登月/着陆演示中的<strong>手持三防平板 AR 扫描界面</strong>。
+        </p>
+
+        <h3>1. 视觉解构：为什么它不像贴在屏幕上的 2D 贴片？</h3>
+        <ul>
+          <li><strong>独立悬装的 3D 硬件组合屏</strong>：画面中的 HUD 并非屏幕空间的 2D Canvas，而是一块由带铆钉、掉漆、贴纸与线束的工业金属外壳（印有 <code>KORA TECH</code> 与警示文字）夹持的<strong>异形透明玻璃面板</strong>，安装在驾驶员眼前、座舱前挡风斜梁的内侧前方。</li>
+          <li><strong>双层视差与真实物理遮挡</strong>：座舱斜向金属支柱与下方 <code>BADGER</code> 仪表台位于玻璃后方；飞船机动时，相机、HUD 玻璃与后方座舱结构之间产生明显的 6DoF 相对位移与惯性微震。太阳光照亮外壳并投下硬阴影，窗外橙色激光束从金属框后方穿过并被外壳实体遮挡；当亮灰色空间站转入视野时，白色 UI 线条在强亮背景下自然呈现战机平显般的光学半透明与微弱烟色底透（Tint）。</li>
+          <li><strong>硬件轮廓共形排版（Hardware-Conforming Layout）</strong>：外圈折线边界、左右 <code>WEAPONS SYSTEM</code> / <code>TEMP &amp; FUEL</code>、底部 <code>DCK / LND / AIR</code> 严格顺着倒梯形物理框架与斜梁切角排布，消除了传统 HUD 的“悬浮贴纸感”。</li>
+          <li><strong>硬核航电信息架构</strong>：左上角直接引入轨道力学中的参考系（<code>REFERENCE: HOSTER STATION</code>，附带 <code>DST</code> 距离与 <code>BND</code> 边界），配合垂直速度标尺（<code>VEL</code>）、速度牵引矢量线以及底部带垂直高度标杆的 3D 透视同心圆雷达。</li>
+        </ul>
+
+        <h3>2. 三层叠加渲染架构（UE5 / Unity 通用）</h3>
+        <p>
+          在实时渲染管线中，要稳定复刻这种既有物理存在感、又具备 1px 锐利矢量读数的平显，需要将它拆成三个严格分层的渲染实体：
+        </p>
+
+        <figure class="blueprint-figure">
+          <svg viewBox="0 0 760 250" fill="none" role="img" aria-label="三层物理化平显深度与准直投影结构示意图">
+            <defs>
+              <linearGradient id="bp-glass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0.06"/>
+              </linearGradient>
+              <marker id="bp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+              </marker>
+            </defs>
+
+            <!-- Subtle Grid -->
+            <path d="M20 218 H740" stroke="#c9a45c" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+            <text x="380" y="238" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="10" letter-spacing="2.4">DEPTH AXIS · CAMERA TO INFINITY</text>
+
+            <!-- Node 1: Camera -->
+            <rect x="24" y="84" width="96" height="68" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="72" y="112" text-anchor="middle" fill="#f3dda2" font-family="Cinzel, serif" font-size="11">CAMERA</text>
+            <text x="72" y="132" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="11">6DoF 弹簧阻尼</text>
+
+            <!-- Node 2: Physical Frame + Glass + Emissive UI Stack -->
+            <rect x="172" y="34" width="218" height="164" fill="#110e15" stroke="#c9a45c" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+            <text x="281" y="24" text-anchor="middle" fill="#c9a45c" font-family="Cinzel, serif" font-size="10" letter-spacing="1.8">COMBINER HUD ASSEMBLY</text>
+
+            <rect x="186" y="48" width="54" height="136" fill="#1c1820" stroke="#c9a45c" stroke-width="1.3"/>
+            <text x="213" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">实体框</text>
+            <text x="213" y="122" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Lit PBR</text>
+            <text x="213" y="138" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Depth W</text>
+
+            <rect x="254" y="48" width="54" height="136" fill="url(#bp-glass)" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="281" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">物理玻璃</text>
+            <text x="281" y="122" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Fresnel</text>
+            <text x="281" y="138" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Smudge</text>
+
+            <rect x="322" y="48" width="54" height="136" fill="rgba(148,33,41,0.22)" stroke="#e0a96d" stroke-width="1.2"/>
+            <text x="349" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">全息 UI</text>
+            <text x="349" y="122" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Additive</text>
+            <text x="349" y="138" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Depth T</text>
+
+            <!-- Node 3: Cockpit Struts -->
+            <rect x="444" y="66" width="114" height="104" fill="#131016" stroke="#c9a45c" stroke-opacity="0.55" stroke-width="1.2"/>
+            <text x="501" y="108" text-anchor="middle" fill="#ebe2d2" font-family="Noto Serif SC, serif" font-size="12">座舱斜梁</text>
+            <text x="501" y="128" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">BADGER 仪表台</text>
+            <text x="501" y="146" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Parallax Layer</text>
+
+            <!-- Node 4: 3D World Target -->
+            <circle cx="678" cy="118" r="44" fill="#131016" stroke="#c9a45c" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <circle cx="678" cy="118" r="10" fill="none" stroke="#f3dda2" stroke-width="1.3"/>
+            <path d="M678 100 V136 M660 118 H696" stroke="#f3dda2" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="678" y="182" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">3D 空间目标 / 激光</text>
+
+            <!-- Ray-Plane Projection Line -->
+            <line x1="120" y1="118" x2="178" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <line x1="390" y1="118" x2="438" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <line x1="558" y1="118" x2="626" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <path d="M120 100 Q395 40 668 110" stroke="#f3dda2" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="488" y="54" text-anchor="middle" fill="#f3dda2" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.2">RAY-PLANE INTERSECTION &amp; COLLIMATION</text>
+          </svg>
+          <figcaption>图 1 · 物理化组合平显（Combiner HUD）的三层渲染堆栈与空间视差关系</figcaption>
+        </figure>
+
+        <ol>
+          <li><strong>实体框架层（Lit PBR Mesh）</strong>：外壳、线束、支臂作为常规 3D 静态/骨骼网格挂载在座舱前端，完整参与主场景实时光照、阴影与深度写入（<code>Depth Write</code>），自然遮挡窗外的星体、空间站与激光束。</li>
+          <li><strong>物理玻璃介质层（Translucent Lit Glass）</strong>：与内框严丝合缝的透明玻璃 Mesh，启用带表面光照的半透明着色（UE5 <code>Surface ForwardShading</code>），赋予极低烟色底透（Opacity 约 <code>0.05–0.12</code>）、Fresnel 边缘反射，以及高精细度的 <code>Roughness / Smudge</code> 污渍划痕贴图，让强太阳光穿过时产生真实的玻璃雾化与眩光。</li>
+          <li><strong>全息 UI 发射层（World-Space UI / High-Res RenderTarget）</strong>：使用 2K/4K 分辨率的 World-Space <code>UWidgetComponent</code>（或 Canvas 绘制到 <code>RenderTarget</code>）输出极锐利的 1px 矢量线与等宽工业字；材质设为 <strong>Unlit + Additive（或 Premultiplied Alpha）</strong>，Emissive 强度略高于 <code>1.0</code> 触发克制的 Bloom，并开启 <code>Depth Test</code>，确保严格被前方金属框裁切、同时清晰浮于后方座舱斜梁之上。</li>
+        </ol>
+
+        <h3>3. 关键难点：解决头部晃动时的瞄准视差（准直投影）</h3>
+        <p>
+          如果仅仅把准星和目标锁定框平铺在 3D 玻璃贴图上，一旦镜头因 G 力加速或武器后坐力产生位移，玻璃上的准星就会与窗外 3D 目标错位。工程上需要用两套数学机制配合：
+        </p>
+
+        <ul>
+          <li><strong>静态准星环（Shader 准直偏移 / Collimation）</strong>：模拟真实战机衍射平显“无穷远聚焦”的光学特性，在玻璃 UI Shader 中把视线方向 <code>ViewDir</code> 变换到玻璃局部空间，对准星图层 UV 施加视差偏移：</li>
+        </ul>
+
+        <div class="formula-plate">
+          <span class="formula-label">INFINITE-FOCUS COLLIMATION UV OFFSET</span>
+          <div class="math-expr">
+            <span>ΔUV =</span>
+            <span class="math-frac">
+              <span class="num">ViewDir<sub>xy</sub></span>
+              <span class="den">ViewDir<sub>z</sub></span>
+            </span>
+            <span>· d<sub>focus</sub></span>
+          </div>
+        </div>
+
+        <p>
+          当驾驶员头部左右偏移时，准星会在玻璃上平滑滑移并始终锁死在飞船正前方无穷远处；超出玻璃物理边界后自动被玻璃轮廓自然裁切。
+        </p>
+
+        <ul>
+          <li><strong>动态 3D 目标锁定框（射线-平面求交 / Ray-Plane Intersection）</strong>：放弃传统屏幕空间的 <code>ProjectWorldToScreen</code>，直接从当前相机位置 <strong>O</strong> 向 3D 目标 <strong>T</strong> 发射射线，与 HUD 玻璃所在 3D 平面 (<strong>P<sub>0</sub></strong>, <strong>n</strong>) 求交点 <strong>I</strong>：</li>
+        </ul>
+
+        <div class="formula-plate">
+          <span class="formula-label">3D TARGET PROJECTION ONTO COMBINER PLANE</span>
+          <div class="math-expr">
+            <span>t =</span>
+            <span class="math-frac">
+              <span class="num">(<span class="math-vec">P</span><sub>0</sub> − <span class="math-vec">O</span>) · <span class="math-vec">n</span></span>
+              <span class="den">(<span class="math-vec">T</span> − <span class="math-vec">O</span>) · <span class="math-vec">n</span></span>
+            </span>
+            <span>,&nbsp;&nbsp;<span class="math-vec">I</span> = <span class="math-vec">O</span> + t(<span class="math-vec">T</span> − <span class="math-vec">O</span>)</span>
+          </div>
+        </div>
+
+        <p>
+          再将交点 <strong>I</strong> 投影到玻璃面板的局部正交基 (<strong>u</strong>, <strong>v</strong>) 得到面板局部 UV，用来驱动锁定虚线框与提前量（Lead Pip）。再把飞船线加速度、角速度与武器后坐力输入一个<strong>二阶弹簧阻尼系统（Spring-Damper）</strong>驱动相机微幅 6DoF 位移，即可在不损失瞄准精度的前提下获得极强的物理重量感。
+        </p>
+
+        <h3>4. 手持三防平板 AR 界面的实现</h3>
+        <p>
+          演示 00:11 处宇航员手持平板的 <code>AR MODE</code> 同样遵循叙事内逻辑：实体三防平板屏幕绑定一张由背面 <code>SceneCapture2D</code> 实时渲染的动态 <code>RenderTarget</code>；着陆区与火箭上的黄色全息线框与扫描线通过专用线框 Mesh 或 <code>Custom Stencil / Post-Process Pass</code> 配合独立可见通道（<code>ShowOnlyActors</code> / <code>OnlyOwnerSee</code>）实现，使其<strong>仅出现在平板相机画面里</strong>，最后在屏幕材质上叠加一层极薄的 2D 取景框与环境反光。
+        </p>
+
+        <h2><span class="sec-num">II.</span>写实风格拆解：为什么像 NASA 实拍？</h2>
+
+        <p>
+          这套画面并不是单靠堆砌面数或暴力光线追踪做出来的，它的核心竞争力在于<strong>严格克制的物理光学规律</strong>。
+        </p>
+
+        <figure class="blueprint-figure">
+          <svg viewBox="0 0 760 200" fill="none" role="img" aria-label="太空硬写实光影与光学镜头响应管线图">
+            <defs>
+              <marker id="bp-arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+              </marker>
+            </defs>
+
+            <rect x="20" y="42" width="154" height="106" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
+            <text x="97" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">极端光源设置</text>
+            <text x="97" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">SkyLight ≈ 0</text>
+            <text x="97" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Sun Angle 0.53°</text>
+            <text x="97" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">刀锋硬阴影</text>
+
+            <line x1="174" y1="95" x2="206" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+
+            <rect x="212" y="42" width="160" height="106" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="292" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">尺度与材质分化</text>
+            <text x="292" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Nanite + ISM</text>
+            <text x="292" y="116" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">工业丝印贴花比例尺</text>
+            <text x="292" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">高反照率真实 Bounce</text>
+
+            <line x1="372" y1="95" x2="404" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+
+            <rect x="410" y="42" width="154" height="106" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="487" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">物理相机响应</text>
+            <text x="487" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">ACES Filmic</text>
+            <text x="487" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Auto Exposure</text>
+            <text x="487" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">低饱和中性工业色板</text>
+
+            <line x1="564" y1="95" x2="596" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+
+            <rect x="602" y="42" width="138" height="106" fill="rgba(148,33,41,0.16)" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="671" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">光学镜头瑕疵</text>
+            <text x="671" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Convolution Bloom</text>
+            <text x="671" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Anamorphic Flare</text>
+            <text x="671" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">镜片鬼影 Ghosts</text>
+
+            <text x="380" y="180" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="10" letter-spacing="2">90% DEEP VOID SHADOW + 10% RAZOR-SHARP SOLAR HIGHLIGHT</text>
+          </svg>
+          <figcaption>图 2 · 太空硬写实画风的四大核心光学支柱</figcaption>
+        </figure>
+
+        <h3>1. 真空极端光比：彻底砍掉“假环境补光”</h3>
+        <p>
+          大多数科幻游戏为了防止背光面发黑，习惯给太空塞一层偏蓝/偏紫的 <code>SkyLight</code> 或人工边缘光（Rim Light），但这恰恰是“塑料 CG 感”的头号来源。《Verse Project》在无大气环境下将 <strong>SkyLight 压至趋近于 0</strong>，几乎完全依靠单一极高强度的太阳平行光：
+        </p>
+        <ul>
+          <li><strong>刀锋硬阴影</strong>：将太阳光源角（<code>Source Angle</code>）设为接近真实的 <code>0.53°</code>，在无大气散射的真空中切出极锐利的投影边缘。</li>
+          <li><strong>暗部只靠真实 Bounce</strong>：月面宇航员背光面与着陆器底部的隐约细节，来自高反照率月壤经 UE5 <strong>Lumen 实时全局光照</strong>反弹的微弱漫反射；纯太空中的巨型空间站背阳面则干脆死黑，只靠密集的微小航行灯、舷窗和局部引擎羽流点亮轮廓——这种 <strong>90% 极暗 + 10% 极亮硬高光</strong> 的高对比度正是太空实拍感的灵魂。</li>
+        </ul>
+
+        <h3>2. 电影级光学镜头响应</h3>
+        <ul>
+          <li><strong>中性低饱和色板 + ACES Filmic</strong>：摒弃浮夸的青橙赛博滤镜；爆炸与太阳过曝区域遵循 <strong>ACES Filmic Tonemapping</strong> 自然去饱和滚降，过渡柔和不发荧光。</li>
+          <li><strong>衍射星芒与变形眩光</strong>：直视太阳时呈现明显的多角光圈衍射星芒（<code>Convolution Bloom</code>）、横向蓝白拉丝光晕（<code>Anamorphic Streak</code>）以及沿光轴对称的多重彩色镜片鬼影（<code>Lens Ghosts</code>），强力唤起“通过真实光学摄像机镜头观察宇宙”的心理暗示。</li>
+          <li><strong>物理自动曝光与局部尘埃光锥</strong>：镜头扫过强光源时背景星空自然压暗；火星夜间场景依靠真实衰减的工程泛光灯与克制的局部 <code>Volumetric Fog</code>，形成极具纪录片质感的尘埃光锥。</li>
+        </ul>
+
+        <h3>3. 破除“模型玩具感”的工业资产工作流</h3>
+        <ul>
+          <li><strong>多尺度高频几何细节</strong>：空间站表面铺满细碎的桁架、舱段、管线与散热阵，依托 UE5 <strong>Nanite + 实例化模块化组件（ISM/HISM）</strong>实现从数公里到数米的无缝逼近，避免传统 LOD 跳变。</li>
+          <li><strong>工业丝印与贴花（Decals）锚定比例尺</strong>：巨型空间站外壳的 <code>HOST</code> 涂装、飞船上的 <code>SN TAE-708</code> / <code>E8</code> 编号与座舱微小警示标，利用人类熟悉的字号瞬间建立巨物尺度感。</li>
+          <li><strong>强分化的 PBR 粗糙度与磨损</strong>：宇航服哑光褶皱织物、菱形隔热绗缝层（MLI）、掉漆露金属的磨损支架、带再生冷却环纹的烧蚀喷管——大幅拉差 <code>Roughness</code> 与 <code>Metallic</code>，配合边缘磨损在单一硬直射光下极具说服力。</li>
+        </ul>
+
+        <h3>4. 1:1 太阳系无缝尺度的图形底座</h3>
+        <ul>
+          <li><strong>双精度大世界与浮动原点</strong>：UE5 原生 LWC（64 位大世界坐标）叠加自定义<strong>浮动原点 / 局部参考系（Floating Origin）</strong>与 Reversed-Z 深度缓冲，消除跨行星飞行时的模型抖动与 Z-Fighting。</li>
+          <li><strong>GPU 程序化球面地形</strong>：基于 Cube-Sphere + Quadtree 动态细分，结合 GPU 噪声与陨石坑印章（Crater Stamping）生成宏观地貌，近距离混合 <strong>Triplanar 三向投影</strong>微细节法线，消除极点 UV 拉伸。</li>
+          <li><strong>轨道级大气散射与昼夜材质</strong>：基于物理的瑞利 / 米氏散射（Rayleigh / Mie Scattering）塑造蓝色大气边缘，太阳夹角驱动晨昏线过渡并在背阳面混合城市夜景自发光贴图。</li>
+        </ul>
+
+        <h2><span class="sec-num">III.</span>最小原型复现清单</h2>
+        <p>
+          若希望在 UE5 或 Unity（URP / HDRP）中快速验证一套同款视觉原型，可以按以下五个核心模块拆解落地：
+        </p>
+
+        <div class="table-wrap">
+          <table class="codex-table">
+            <thead>
+              <tr>
+                <th>核心模块</th>
+                <th>推荐实现路径（UE5 / Unity）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>硬件物理 HUD</td>
+                <td>座舱前端独立 3D 金属外壳（Lit PBR）+ 烟色微脏玻璃 Mesh（Fresnel 反射 + Roughness 污渍图）+ 高分 World-Space UI（Additive Emissive + Depth Test）</td>
+              </tr>
+              <tr>
+                <td>无视差准星与锁定框</td>
+                <td>准星 Shader 用玻璃局部 <code>ViewDir</code> 做无穷远准直 UV 偏移；3D 目标框用 <code>Ray-Plane Intersection</code> 投影到面板局部 UV；相机接入 6DoF 二阶弹簧阻尼</td>
+              </tr>
+              <tr>
+                <td>手持平板 AR</td>
+                <td><code>SceneCapture2D</code> 输出至平板材质 RenderTarget + 独立渲染层 / Custom Stencil 仅在平板相机内绘制黄色全息线框</td>
+              </tr>
+              <tr>
+                <td>太空硬写实光影</td>
+                <td><code>SkyLight</code> 压至趋近于 0 + 单一强太阳平行光（<code>Source Angle ≈ 0.53°</code>）+ 局部 GI 反弹（Lumen / SSGI）+ ACES Filmic + 物理 Auto Exposure</td>
+              </tr>
+              <tr>
+                <td>光学电影感后处理</td>
+                <td>Convolution Bloom（多角衍射星芒）+ 横向 Anamorphic Lens Flare + 镜片鬼影（Ghosts）+ 低饱和中性工业色分级</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="article-colophon">
+        <p class="colophon-note">整理自技术拆解笔记 · LoneyKnight · 2026.12.08</p>
+        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
+          <span class="knight-btn-inner">← 返回首页文章列表</span>
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-crest">
+      <span>LONEYKNIGHT</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span>SOLUS SED INVICTUS</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span class="roman-year-full">ANNO MMXXVI</span>
+    </p>
+  </footer>
+
+  <script src="../js/atmosphere.js"></script>
+  <script>
+    (function () {
+      // Sync saved Hearth / Moonlit Vigil mode with homepage
+      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
+      const btn = document.getElementById('article-vigil-toggle');
+      const label = document.getElementById('article-vigil-label');
+      const icon = document.getElementById('article-vigil-icon');
+
+      function applyVigil(next) {
+        mode = next;
+        localStorage.setItem('lk_vigil', mode);
+        document.documentElement.setAttribute('data-vigil', mode);
+        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
+        if (icon) {
+          icon.innerHTML =
+            mode === 'hearth'
+              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+        }
+        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
+      }
+
+      applyVigil(mode);
+      if (btn) {
+        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
+      }
+
+      // Reading progress bar
+      const bar = document.getElementById('reading-progress');
+      const updateProgress = () => {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(2) + '%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

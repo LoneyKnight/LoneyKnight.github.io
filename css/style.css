@@ -246,6 +246,19 @@ button {
   gap: 0.6rem;
 }
 
+.header-nav-link {
+  padding: 0 0.45rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-parchment);
+  transition: color 0.25s ease;
+}
+
+.header-nav-link:hover {
+  color: var(--gold-bright);
+}
+
 .optional-nav-links {
   display: inline-flex;
   align-items: center;
@@ -971,6 +984,132 @@ html[data-vigil='moon'] .armory-img {
   height: 14px;
 }
 
+/* Chronicles — Illuminated Article List */
+.chronicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.chronicle-entry {
+  position: relative;
+}
+
+.chronicle-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 1.35rem;
+  padding: 1.65rem 1.75rem;
+  background: linear-gradient(145deg, rgba(21, 17, 25, 0.86) 0%, rgba(12, 10, 15, 0.94) 100%);
+  border: 1px solid var(--gold-hairline-soft);
+  border-radius: var(--radius-sharp);
+  transition: border-color 0.4s ease, transform 0.45s var(--ease-noble), box-shadow 0.45s ease;
+}
+
+.chronicle-link::before,
+.chronicle-link::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--gold-primary);
+  border-style: solid;
+  opacity: 0.45;
+  transition: opacity 0.35s ease, width 0.35s ease, height 0.35s ease;
+}
+
+.chronicle-link::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.chronicle-link::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.chronicle-link:hover {
+  border-color: var(--gold-primary);
+  transform: translateX(4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 0 32px rgba(201, 164, 92, 0.05);
+}
+
+.chronicle-link:hover::before,
+.chronicle-link:hover::after {
+  opacity: 0.98;
+  width: 15px;
+  height: 15px;
+}
+
+.chronicle-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+  font-family: var(--font-roman);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.chronicle-tag {
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--gold-hairline);
+  background: rgba(148, 33, 41, 0.22);
+  color: var(--gold-bright);
+  font-family: var(--font-body);
+  letter-spacing: 0.08em;
+}
+
+.chronicle-date {
+  color: var(--gold-primary);
+}
+
+.chronicle-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: var(--ink-ivory);
+  transition: color 0.3s ease;
+}
+
+.chronicle-link:hover .chronicle-title {
+  color: var(--gold-bright);
+}
+
+.chronicle-summary {
+  margin: 0 0 1.05rem;
+  font-size: 0.94rem;
+  color: var(--ink-parchment);
+  line-height: 1.82;
+}
+
+.chronicle-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  color: var(--gold-primary);
+  transition: color 0.3s ease, gap 0.3s ease;
+}
+
+.chronicle-link:hover .chronicle-cta {
+  color: var(--gold-bright);
+  gap: 0.65rem;
+}
+
 .oath-numeral {
   width: 54px;
   height: 54px;
@@ -1532,10 +1671,16 @@ html[data-vigil='moon'] .armory-img {
     letter-spacing: 0.12em;
   }
 
-  .oath-tablet {
+  .oath-tablet,
+  .chronicle-link {
     grid-template-columns: 1fr;
     gap: 0.9rem;
     padding: 1.25rem;
+  }
+
+  .header-nav-link {
+    font-size: 0.74rem;
+    padding: 0 0.25rem;
   }
 
   .oath-numeral {

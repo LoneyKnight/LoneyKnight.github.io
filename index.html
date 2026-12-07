@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070608">
-  <title>LoneyKnight · 孤骑圣殿</title>
-  <meta name="description" content="LoneyKnight — Solus Sed Invictus. The Solitary Keep of a Lone Medieval Knight.">
+  <title>LoneyKnight · 个人主页</title>
+  <meta name="description" content="LoneyKnight — 暗黑中世纪骑士风格的个人主页与技术笔记居所。">
 
   <!-- Open Graph / Social Card -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="LoneyKnight · 孤骑圣殿">
-  <meta property="og:description" content="Solus Sed Invictus — 孤骑独行，铁甲未冷；于暗夜守望，向星火长征。">
+  <meta property="og:title" content="LoneyKnight · 个人主页">
+  <meta property="og:description" content="在暗夜与炉火之间，记录技术拆解、造物心得与随想。">
   <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
   <meta property="og:url" content="https://loneyknight.github.io/">
   <meta name="twitter:card" content="summary_large_image">
@@ -48,7 +48,8 @@
       </a>
 
       <nav class="header-actions" aria-label="Primary controls">
-        <!-- Optional Archive Links: stay hidden unless user populates js/site-data.js -->
+        <a class="header-nav-link" href="#chronicles" data-i18n="navArticles">文章</a>
+        <!-- Optional Repository Nav Link: stays hidden while repositories[] is empty -->
         <div class="optional-nav-links" id="optional-nav-links" hidden></div>
 
         <button type="button" class="pill-btn" id="vigil-toggle" aria-pressed="false" data-i18n-aria="vigilToggleLabel">
@@ -58,7 +59,7 @@
               <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
             </svg>
           </span>
-          <span class="pill-text" id="vigil-label" data-i18n="vigilHearth">炉火守望</span>
+          <span class="pill-text" id="vigil-label" data-i18n="vigilHearth">炉火</span>
         </button>
 
         <button type="button" class="pill-btn pill-btn--compact" id="lang-toggle" data-i18n-aria="langToggleLabel">
@@ -169,7 +170,7 @@
           </svg>
         </div>
 
-        <p class="hero-epithet" data-i18n="heroEpithet">孤骑圣殿 · 独行骑士之境</p>
+        <p class="hero-epithet" data-i18n="heroEpithet">LONEYKNIGHT · 个人笔记与居所</p>
 
         <h1 class="hero-title" aria-label="LoneyKnight">
           <span class="hero-title-foil">LONEYKNIGHT</span>
@@ -200,19 +201,19 @@
         </div>
 
         <p class="hero-motto-latin">SOLUS SED INVICTUS</p>
-        <p class="hero-quote" data-i18n="heroQuote">孤骑独行，铁甲未冷；于暗夜守望，向星火长征。</p>
+        <p class="hero-quote" data-i18n="heroQuote">在暗夜与炉火之间，记录技术拆解、造物心得与随想。</p>
 
         <div class="hero-cta-row">
-          <a href="#codex" class="knight-btn knight-btn--primary">
-            <span class="knight-btn-inner" data-i18n="heroEnter">步入圣殿</span>
+          <a href="#chronicles" class="knight-btn knight-btn--primary">
+            <span class="knight-btn-inner" data-i18n="heroEnter">阅读文章</span>
           </a>
           <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--ghost">
-            <span class="knight-btn-inner" data-i18n="heroGithub">前往 GitHub 领地</span>
+            <span class="knight-btn-inner" data-i18n="heroGithub">GitHub</span>
           </a>
         </div>
 
-        <a href="#codex" class="scroll-plumb" aria-label="Scroll to The Three Oaths">
-          <span class="scroll-plumb-text" data-i18n="scrollCue">向下览阅</span>
+        <a href="#chronicles" class="scroll-plumb" aria-label="Scroll to Articles">
+          <span class="scroll-plumb-text" data-i18n="scrollCue">文章列表</span>
           <span class="scroll-plumb-shaft" aria-hidden="true"></span>
           <svg class="scroll-plumb-tip" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M7 1 V12 M2.5 7.5 L7 12.5 L11.5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -222,9 +223,9 @@
     </section>
 
     <!-- ==========================================================
-         SECTION II : CODEX MILITIS — THE ARMORY & THREE OATHS
+         SECTION II : CHRONICLES — ARMORY FRONTISPIECE & ARTICLE LIST
          ========================================================== -->
-    <section class="section section--codex" id="codex" aria-labelledby="codex-heading">
+    <section class="section section--codex" id="chronicles" aria-labelledby="chronicles-heading">
       <div class="container">
         <div class="codex-grid">
           <!-- Left: Pointed Gothic Arch Shrine showcasing bespoke Armory Chiaroscuro Painting -->
@@ -253,53 +254,36 @@
             </div>
 
             <figcaption class="armory-plaque">
-              <span class="armory-plaque-title" data-i18n="armoryCaptionTitle">盾与长剑 · SCUTUM ET GLADIUS</span>
-              <span class="armory-plaque-sub" data-i18n="armoryCaptionSub">黑钢纹章 · 孤星与新月之下</span>
+              <span class="armory-plaque-title" data-i18n="armoryCaptionTitle">LONEYKNIGHT · ARMORY</span>
+              <span class="armory-plaque-sub" data-i18n="armoryCaptionSub">孤星与新月纹章</span>
             </figcaption>
           </figure>
 
-          <!-- Right: Illuminated Codex & The Three Oaths -->
+          <!-- Right: Data-Driven Article List (Chronicles) -->
           <div class="codex-column">
             <header class="section-header reveal">
-              <p class="section-kicker" data-i18n="codexKicker">CODEX MILITIS</p>
-              <h2 class="section-title" id="codex-heading" data-i18n="codexTitle">孤骑三誓</h2>
-              <p class="section-lead" data-i18n="codexLead">以沉默铸甲，以笃志磨锋。无需喧哗加冕，独行本身即是骑士的徽记。</p>
+              <p class="section-kicker" data-i18n="chroniclesKicker">CHRONICLES</p>
+              <h2 class="section-title" id="chronicles-heading" data-i18n="chroniclesTitle">文章</h2>
+              <p class="section-lead" data-i18n="chroniclesLead">关于图形渲染、游戏机制与工程实践的拆解记录，不定期更新。</p>
             </header>
 
-            <ol class="oath-list" id="oath-list">
-              <!-- Populated & hydrated by js/main.js for clean i18n, with static SEO/no-JS fallback -->
-              <li class="oath-tablet reveal">
-                <div class="oath-numeral" aria-hidden="true"><span>I</span></div>
-                <div class="oath-copy">
-                  <div class="oath-meta">
-                    <span class="oath-latin">VIGILIA</span>
-                    <span class="oath-rule" aria-hidden="true"></span>
+            <ol class="chronicle-list" id="chronicle-list">
+              <!-- Hydrated from js/site-data.js with static SEO/no-JS fallback -->
+              <li class="chronicle-entry reveal">
+                <a class="chronicle-link" href="./posts/verse-project-hud-rendering.html">
+                  <div class="oath-numeral" aria-hidden="true"><span>I</span></div>
+                  <div class="chronicle-body">
+                    <div class="chronicle-meta">
+                      <span class="chronicle-tag">图形与渲染</span>
+                      <span class="chronicle-date">2026.12.08</span>
+                      <span class="chronicle-time">8 分钟</span>
+                      <span class="oath-rule" aria-hidden="true"></span>
+                    </div>
+                    <h3 class="chronicle-title">《Verse Project》物理化 HUD 与太空硬写实渲染拆解</h3>
+                    <p class="chronicle-summary">从一段 17 秒实机演示逐帧拆解：3D 组合玻璃平显的三层叠加渲染、准直投影与射线求交去视差数学、手持平板 AR 通道，以及“零假补光”下的 NASA 级太空光学摄影管线。</p>
+                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
                   </div>
-                  <h3 class="oath-title">孤守 · 清明之境</h3>
-                  <p class="oath-body">独行并非遗世，而是站在高墙与霜夜之间，于喧嚣之外守住一颗不被风雪动摇的剑心。</p>
-                </div>
-              </li>
-              <li class="oath-tablet reveal">
-                <div class="oath-numeral" aria-hidden="true"><span>II</span></div>
-                <div class="oath-copy">
-                  <div class="oath-meta">
-                    <span class="oath-latin">FERRUM</span>
-                    <span class="oath-rule" aria-hidden="true"></span>
-                  </div>
-                  <h3 class="oath-title">淬炼 · 百锻成锋</h3>
-                  <p class="oath-body">如黑钢历暗火反复折叠锻打，不求浮华速成，唯以时间、克制与笃志雕琢每一寸造物。</p>
-                </div>
-              </li>
-              <li class="oath-tablet reveal">
-                <div class="oath-numeral" aria-hidden="true"><span>III</span></div>
-                <div class="oath-copy">
-                  <div class="oath-meta">
-                    <span class="oath-latin">LUMEN</span>
-                    <span class="oath-rule" aria-hidden="true"></span>
-                  </div>
-                  <h3 class="oath-title">秉烛 · 长夜微光</h3>
-                  <p class="oath-body">纵使前路漫漫如无垠黑夜，亦愿于案前燃起一盏不灭之烛，照亮行者与后来者的方向。</p>
-                </div>
+                </a>
               </li>
             </ol>
           </div>
@@ -314,7 +298,7 @@
       <div class="container">
         <header class="section-header section-header--center reveal">
           <p class="section-kicker" data-i18n="sigillumKicker">SIGILLUM ET HOROLOGIUM</p>
-          <h2 class="section-title" id="sigillum-heading" data-i18n="sigillumTitle">守望台与骑士蜡印</h2>
+          <h2 class="section-title" id="sigillum-heading" data-i18n="sigillumTitle">天象与火漆印记</h2>
         </header>
 
         <div class="charter-tablet reveal">
@@ -434,16 +418,16 @@
             </svg>
           </div>
 
-          <p class="section-kicker" data-i18n="gateKicker">PORTA ARCIUM</p>
-          <h2 class="section-title" id="gate-heading" data-i18n="gateTitle">孤骑之门</h2>
-          <p class="gate-subtitle" data-i18n="gateSubtitle">城门常掩，唯火光不熄。若欲寻踪，可至北方星野之 GitHub 领地。</p>
+          <p class="section-kicker" data-i18n="gateKicker">PORTA</p>
+          <h2 class="section-title" id="gate-heading" data-i18n="gateTitle">更多与联系</h2>
+          <p class="gate-subtitle" data-i18n="gateSubtitle">日常代码实验与开源足迹，皆收录于 GitHub 主页。</p>
 
           <div class="gate-actions">
             <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--primary">
-              <span class="knight-btn-inner" data-i18n="gateGithubBtn">踏入 GitHub 领地</span>
+              <span class="knight-btn-inner" data-i18n="gateGithubBtn">前往 GitHub</span>
             </a>
             <button type="button" class="knight-btn knight-btn--ghost" id="copy-handle-btn">
-              <span class="knight-btn-inner" data-i18n="gateCopyBtn">拓印骑士名号</span>
+              <span class="knight-btn-inner" data-i18n="gateCopyBtn">复制 ID</span>
             </button>
           </div>
         </div>

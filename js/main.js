@@ -145,27 +145,42 @@
   }
 
   /* ------------------------------------------------------------------------
-     Bilingual Copy & Oaths Rendering
+     Bilingual Copy & Chronicles (Article List) Rendering
      ------------------------------------------------------------------------ */
-  function renderOaths() {
-    const list = document.getElementById('oath-list');
+  function renderChronicles() {
+    const list = document.getElementById('chronicle-list');
     if (!list) return;
-    const oaths = DATA.i18n[currentLang].oaths;
-    list.innerHTML = oaths
-      .map(
-        (oath) => `
-        <li class="oath-tablet reveal is-visible">
-          <div class="oath-numeral" aria-hidden="true"><span>${oath.numeral}</span></div>
-          <div class="oath-copy">
-            <div class="oath-meta">
-              <span class="oath-latin">${oath.latin}</span>
-              <span class="oath-rule" aria-hidden="true"></span>
+    const articles = Array.isArray(DATA.articles) ? DATA.articles : [];
+    const dict = DATA.i18n[currentLang];
+
+    list.innerHTML = articles
+      .map((item, idx) => {
+        const numeral = toRoman(idx + 1);
+        const title = currentLang === 'en' && item.titleEn ? item.titleEn : item.title;
+        const summary = currentLang === 'en' && item.summaryEn ? item.summaryEn : item.summary;
+        const tag = currentLang === 'en' && item.tagEn ? item.tagEn : item.tag;
+        const readTime = currentLang === 'en' && item.readTimeEn ? item.readTimeEn : item.readTime;
+        const isExternal = /^https?:\/\//i.test(item.url || '');
+        const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+        return `
+        <li class="chronicle-entry reveal is-visible">
+          <a class="chronicle-link" href="${escapeHtml(item.url || '#')}"${extAttrs}>
+            <div class="oath-numeral" aria-hidden="true"><span>${numeral}</span></div>
+            <div class="chronicle-body">
+              <div class="chronicle-meta">
+                ${tag ? `<span class="chronicle-tag">${escapeHtml(tag)}</span>` : ''}
+                ${item.date ? `<span class="chronicle-date">${escapeHtml(item.date)}</span>` : ''}
+                ${readTime ? `<span class="chronicle-time">${escapeHtml(readTime)}</span>` : ''}
+                <span class="oath-rule" aria-hidden="true"></span>
+              </div>
+              <h3 class="chronicle-title">${escapeHtml(title || '')}</h3>
+              ${summary ? `<p class="chronicle-summary">${escapeHtml(summary)}</p>` : ''}
+              <span class="chronicle-cta">${escapeHtml(dict.readMore)} <span aria-hidden="true">→</span></span>
             </div>
-            <h3 class="oath-title">${oath.title}</h3>
-            <p class="oath-body">${oath.body}</p>
-          </div>
-        </li>`
-      )
+          </a>
+        </li>`;
+      })
       .join('');
   }
 
@@ -221,7 +236,7 @@
     if (langLabel) langLabel.textContent = lang === 'zh' ? 'EN' : '中';
 
     updateVigilLabel();
-    renderOaths();
+    renderChronicles();
     renderMaxim(false);
     renderMoonDial();
     renderCanonicalHour();
@@ -283,11 +298,10 @@
     const navSlot = document.getElementById('optional-nav-links');
     if (!container || !navSlot) return;
 
-    const articles = Array.isArray(DATA.articles) ? DATA.articles : [];
     const repos = Array.isArray(DATA.repositories) ? DATA.repositories : [];
 
-    // Do NOT render anything while both arrays are empty
-    if (articles.length === 0 && repos.length === 0) {
+    // Do NOT render repository section while repositories[] is empty
+    if (repos.length === 0) {
       container.innerHTML = '';
       container.hidden = true;
       navSlot.innerHTML = '';
@@ -296,65 +310,32 @@
     }
 
     const dict = DATA.i18n[currentLang];
-    const sections = [];
-    const navLinks = [];
-
-    if (articles.length > 0) {
-      navLinks.push(`<a href="#chronicles">${escapeHtml(dict.navArticles)}</a>`);
-      sections.push(`
-        <section class="section" id="chronicles" aria-labelledby="chronicles-heading">
-          <div class="container">
-            <header class="section-header section-header--center">
-              <p class="section-kicker">${escapeHtml(dict.articlesKicker)}</p>
-              <h2 class="section-title" id="chronicles-heading">${escapeHtml(dict.articlesTitle)}</h2>
-            </header>
-            <div class="archive-grid">
-              ${articles
-                .map(
-                  (a) => `
-                  <a class="archive-card" href="${escapeHtml(a.url || '#')}">
-                    <span class="archive-meta">${escapeHtml(a.date || '')}${a.tag ? ` · ${escapeHtml(a.tag)}` : ''}</span>
-                    <h3 class="archive-title">${escapeHtml(a.title || '')}</h3>
-                    ${a.summary ? `<p class="archive-desc">${escapeHtml(a.summary)}</p>` : ''}
-                  </a>`
-                )
-                .join('')}
-            </div>
-          </div>
-        </section>
-      `);
-    }
-
-    if (repos.length > 0) {
-      navLinks.push(`<a href="#armory-repos">${escapeHtml(dict.navRepos)}</a>`);
-      sections.push(`
-        <section class="section" id="armory-repos" aria-labelledby="armory-repos-heading">
-          <div class="container">
-            <header class="section-header section-header--center">
-              <p class="section-kicker">${escapeHtml(dict.reposKicker)}</p>
-              <h2 class="section-title" id="armory-repos-heading">${escapeHtml(dict.reposTitle)}</h2>
-            </header>
-            <div class="archive-grid">
-              ${repos
-                .map(
-                  (r) => `
-                  <a class="archive-card" href="${escapeHtml(r.url || '#')}" target="_blank" rel="noopener noreferrer">
-                    <span class="archive-meta">${escapeHtml(r.craft || 'FORGED')}</span>
-                    <h3 class="archive-title">${escapeHtml(r.name || '')}</h3>
-                    ${r.description ? `<p class="archive-desc">${escapeHtml(r.description)}</p>` : ''}
-                  </a>`
-                )
-                .join('')}
-            </div>
-          </div>
-        </section>
-      `);
-    }
-
-    container.innerHTML = sections.join('');
-    container.hidden = false;
-    navSlot.innerHTML = navLinks.join('');
+    navSlot.innerHTML = `<a href="#armory-repos">${escapeHtml(dict.navRepos)}</a>`;
     navSlot.hidden = false;
+
+    container.innerHTML = `
+      <section class="section" id="armory-repos" aria-labelledby="armory-repos-heading">
+        <div class="container">
+          <header class="section-header section-header--center">
+            <p class="section-kicker">${escapeHtml(dict.reposKicker)}</p>
+            <h2 class="section-title" id="armory-repos-heading">${escapeHtml(dict.reposTitle)}</h2>
+          </header>
+          <div class="archive-grid">
+            ${repos
+              .map(
+                (r) => `
+                <a class="archive-card" href="${escapeHtml(r.url || '#')}" target="_blank" rel="noopener noreferrer">
+                  <span class="archive-meta">${escapeHtml(r.craft || 'FORGED')}</span>
+                  <h3 class="archive-title">${escapeHtml(r.name || '')}</h3>
+                  ${r.description ? `<p class="archive-desc">${escapeHtml(r.description)}</p>` : ''}
+                </a>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+    container.hidden = false;
   }
 
   /* ------------------------------------------------------------------------
