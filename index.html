@@ -1,47 +1,473 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
 <head>
-    <meta charset="utf-8">
-    <script type="text/javascript" src="brython.js"></script>
-    <script type="text/javascript" src="brython_stdlib.js"></script>
-    <script src="echarts.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
-          integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070608">
+  <title>LoneyKnight · 孤骑圣殿</title>
+  <meta name="description" content="LoneyKnight — Solus Sed Invictus. The Solitary Keep of a Lone Medieval Knight.">
+
+  <!-- Open Graph / Social Card -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LoneyKnight · 孤骑圣殿">
+  <meta property="og:description" content="Solus Sed Invictus — 孤骑独行，铁甲未冷；于暗夜守望，向星火长征。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
+  <meta property="og:url" content="https://loneyknight.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+  <!-- Classical Gothic & Editorial Serif Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css">
 </head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">跳至正文</a>
 
-<body onload="brython(1)">
-    <script type="text/python" src="main.py"></script>
-    <div id="main table" style="width: 600px; height:400px;"></div>
-    <script type="text/javascript">
-      // 基于准备好的dom，初始化echarts实例
-      var myChart = echarts.init(document.getElementById('main table'),'dark');
+  <!-- Live Atmospheric Canvas: Embers / Moonlit Ash -->
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
 
-      // 指定图表的配置项和数据
-      var option = {
-        title: {
-          text: 'ECharts 入门示例'
-        },
-        tooltip: {},
-        legend: {
-          data: ['销量']
-        },
-        xAxis: {
-          data: ['衬衫', '羊毛衫', '雪纺衫', '裤子', '高跟鞋', '袜子']
-        },
-        yAxis: {},
-        series: [
-          {
-            name: '销量',
-            type: 'bar',
-            data: [5, 20, 36, 10, 10, 20]
-          }
-        ]
-      };
+  <!-- Subtle Cursor Candlelight Aura & Fine Vellum Grain -->
+  <div class="candle-aura" aria-hidden="true"></div>
+  <div class="vellum-grain" aria-hidden="true"></div>
 
-      // 使用刚指定的配置项和数据显示图表。
-      myChart.setOption(option);
-    </script>
+  <!-- Floating Gothic Top Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-mark" aria-label="LoneyKnight Home">
+        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
+          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">LONEYKNIGHT</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Primary controls">
+        <!-- Optional Archive Links: stay hidden unless user populates js/site-data.js -->
+        <div class="optional-nav-links" id="optional-nav-links" hidden></div>
+
+        <button type="button" class="pill-btn" id="vigil-toggle" aria-pressed="false" data-i18n-aria="vigilToggleLabel">
+          <span class="pill-icon" id="vigil-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="pill-text" id="vigil-label" data-i18n="vigilHearth">炉火守望</span>
+        </button>
+
+        <button type="button" class="pill-btn pill-btn--compact" id="lang-toggle" data-i18n-aria="langToggleLabel">
+          <span id="lang-label">EN</span>
+        </button>
+
+        <a class="pill-btn pill-btn--gold" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">
+          <svg class="pill-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/>
+          </svg>
+          <span class="pill-text" data-i18n="githubNav">GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==========================================================
+         SECTION I : MONUMENTAL HERO SANCTUARY
+         ========================================================== -->
+    <section class="hero" id="top" aria-label="LoneyKnight Sanctuary">
+      <!-- Architectural Gothic Frame Border -->
+      <div class="hero-frame" aria-hidden="true">
+        <svg class="frame-corner frame-corner--tl" viewBox="0 0 48 48" fill="none">
+          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
+          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
+          <circle cx="8" cy="8" r="2" fill="currentColor"/>
+        </svg>
+        <svg class="frame-corner frame-corner--tr" viewBox="0 0 48 48" fill="none">
+          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
+          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
+          <circle cx="8" cy="8" r="2" fill="currentColor"/>
+        </svg>
+        <svg class="frame-corner frame-corner--bl" viewBox="0 0 48 48" fill="none">
+          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
+          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
+          <circle cx="8" cy="8" r="2" fill="currentColor"/>
+        </svg>
+        <svg class="frame-corner frame-corner--br" viewBox="0 0 48 48" fill="none">
+          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
+          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
+          <circle cx="8" cy="8" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <!-- Full-bleed Painted Gothic Knight Backdrop -->
+      <div class="hero-backdrop" aria-hidden="true">
+        <img
+          src="./assets/hero-knight.webp"
+          alt=""
+          class="hero-art"
+          width="1536"
+          height="1024"
+          decoding="async"
+          fetchpriority="high"
+        >
+        <div class="hero-vignette"></div>
+        <div class="hero-scrim"></div>
+      </div>
+
+      <!-- Subtle Top Epigraph Ribbon (clear of knight's silhouette) -->
+      <div class="hero-top-epigraph">
+        <span class="epigraph-line" aria-hidden="true"></span>
+        <p class="epigraph-text">
+          <span data-i18n="heroKickerPrefix">ANNO DOMINI</span>
+          <span class="epigraph-dot">·</span>
+          <span class="roman-year">MMXXVI</span>
+          <span class="epigraph-dot">·</span>
+          <span data-i18n="heroKickerSuffix">SOLUS IN VIGILIA</span>
+        </p>
+        <span class="epigraph-line" aria-hidden="true"></span>
+      </div>
+
+      <!-- Lower-Center Monumental Title Block (leaves lone knight, arch & moon clear above!) -->
+      <div class="hero-content">
+        <!-- Custom Hand-Crafted Heraldic Crest of House LoneyKnight -->
+        <div class="hero-crest" aria-hidden="true">
+          <svg class="crest-svg" viewBox="0 0 180 96" fill="none">
+            <defs>
+              <linearGradient id="crest-gold" x1="20" y1="8" x2="160" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f6e3ad"/>
+                <stop offset="48%" stop-color="#c9a45c"/>
+                <stop offset="100%" stop-color="#8b6731"/>
+              </linearGradient>
+            </defs>
+            <!-- Left & Right Gothic Filigree Wings / Mantling -->
+            <path class="crest-draw" d="M64 46 C46 42 32 31 18 35 C28 45 36 50 56 52" stroke="url(#crest-gold)" stroke-width="1.2" stroke-linecap="round"/>
+            <path class="crest-draw" d="M62 56 C44 59 34 69 24 67 C34 62 43 58 60 61" stroke="url(#crest-gold)" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round"/>
+            <path class="crest-draw" d="M116 46 C134 42 148 31 162 35 C152 45 144 50 124 52" stroke="url(#crest-gold)" stroke-width="1.2" stroke-linecap="round"/>
+            <path class="crest-draw" d="M118 56 C136 59 146 69 156 67 C146 62 137 58 120 61" stroke="url(#crest-gold)" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round"/>
+            <!-- Pointed Gothic Heater Shield -->
+            <path class="crest-draw" d="M66 16 H114 V46 C114 66 101 79 90 87 C79 79 66 66 66 46 Z" fill="#0c0a0e" fill-opacity="0.82" stroke="url(#crest-gold)" stroke-width="1.8"/>
+            <path d="M71 21 H109 V46 C109 62.5 98.5 73.5 90 80.5 C81.5 73.5 71 62.5 71 46 Z" stroke="url(#crest-gold)" stroke-opacity="0.38" stroke-width="0.9"/>
+            <!-- Crowned Apex Finial -->
+            <path class="crest-draw" d="M81 12 L85 7 L90 11 L95 7 L99 12" stroke="url(#crest-gold)" stroke-width="1.25" stroke-linejoin="round"/>
+            <!-- Eight-Pointed Solitary Star -->
+            <path d="M90 27 L92.1 36.2 L101 38.5 L92.1 40.8 L90 50 L87.9 40.8 L79 38.5 L87.9 36.2 Z" fill="url(#crest-gold)"/>
+            <path d="M84 32.5 L88.6 37.1 L84 44.5 L90 39.8 L96 44.5 L91.4 37.1 L96 32.5 L90 37.2 Z" fill="url(#crest-gold)" fill-opacity="0.65"/>
+            <!-- Slender Crescent Moon beneath the Star -->
+            <path d="M81.5 56.5 A9.2 9.2 0 1 0 98.5 56.5 A7.4 7.4 0 1 1 81.5 56.5 Z" fill="url(#crest-gold)"/>
+            <!-- Tiny Side Diamond Stars -->
+            <path d="M10 49 L12 51 L10 53 L8 51 Z" fill="#c9a45c" fill-opacity="0.7"/>
+            <path d="M170 49 L172 51 L170 53 L168 51 Z" fill="#c9a45c" fill-opacity="0.7"/>
+          </svg>
+        </div>
+
+        <p class="hero-epithet" data-i18n="heroEpithet">孤骑圣殿 · 独行骑士之境</p>
+
+        <h1 class="hero-title" aria-label="LoneyKnight">
+          <span class="hero-title-foil">LONEYKNIGHT</span>
+        </h1>
+
+        <!-- Engraved Greatsword Ornamental Rule -->
+        <div class="sword-divider" aria-hidden="true">
+          <svg viewBox="0 0 360 22" fill="none">
+            <line x1="0" y1="11" x2="132" y2="11" stroke="url(#div-l)" stroke-width="1"/>
+            <line x1="228" y1="11" x2="360" y2="11" stroke="url(#div-r)" stroke-width="1"/>
+            <!-- Central Horizontal Miniature Longsword -->
+            <path d="M140 11 L156 9.2 L156 12.8 Z" fill="#c9a45c" fill-opacity="0.75"/>
+            <path d="M220 11 L204 9.2 L204 12.8 Z" fill="#c9a45c" fill-opacity="0.75"/>
+            <path d="M180 2 L183 9 L190 11 L183 13 L180 20 L177 13 L170 11 L177 9 Z" fill="#ecd39c"/>
+            <circle cx="158" cy="11" r="1.8" fill="#c9a45c"/>
+            <circle cx="202" cy="11" r="1.8" fill="#c9a45c"/>
+            <defs>
+              <linearGradient id="div-l" x1="0" y1="11" x2="132" y2="11" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0.7"/>
+              </linearGradient>
+              <linearGradient id="div-r" x1="228" y1="11" x2="360" y2="11" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <p class="hero-motto-latin">SOLUS SED INVICTUS</p>
+        <p class="hero-quote" data-i18n="heroQuote">孤骑独行，铁甲未冷；于暗夜守望，向星火长征。</p>
+
+        <div class="hero-cta-row">
+          <a href="#codex" class="knight-btn knight-btn--primary">
+            <span class="knight-btn-inner" data-i18n="heroEnter">步入圣殿</span>
+          </a>
+          <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--ghost">
+            <span class="knight-btn-inner" data-i18n="heroGithub">前往 GitHub 领地</span>
+          </a>
+        </div>
+
+        <a href="#codex" class="scroll-plumb" aria-label="Scroll to The Three Oaths">
+          <span class="scroll-plumb-text" data-i18n="scrollCue">向下览阅</span>
+          <span class="scroll-plumb-shaft" aria-hidden="true"></span>
+          <svg class="scroll-plumb-tip" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M7 1 V12 M2.5 7.5 L7 12.5 L11.5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECTION II : CODEX MILITIS — THE ARMORY & THREE OATHS
+         ========================================================== -->
+    <section class="section section--codex" id="codex" aria-labelledby="codex-heading">
+      <div class="container">
+        <div class="codex-grid">
+          <!-- Left: Pointed Gothic Arch Shrine showcasing bespoke Armory Chiaroscuro Painting -->
+          <figure class="armory-shrine reveal">
+            <div class="ogive-crown" aria-hidden="true">
+              <svg viewBox="0 0 120 34" fill="none">
+                <path d="M60 2 L64 13 L75 17 L64 21 L60 32 L56 21 L45 17 L56 13 Z" fill="var(--gold-bright)"/>
+                <path d="M12 28 C30 28 42 22 51 17 M108 28 C90 28 78 22 69 17" stroke="var(--gold-primary)" stroke-opacity="0.65" stroke-width="1.1"/>
+                <circle cx="34" cy="24" r="1.8" fill="var(--gold-primary)"/>
+                <circle cx="86" cy="24" r="1.8" fill="var(--gold-primary)"/>
+              </svg>
+            </div>
+
+            <div class="ogive-frame">
+              <img
+                src="./assets/knight-armory.webp"
+                alt="Fluted blackened-steel medieval armet helmet, star-and-crescent gothic heater shield, longsword hilt, and burning tallow candle"
+                class="armory-img"
+                width="1024"
+                height="1536"
+                loading="lazy"
+                decoding="async"
+              >
+              <div class="ogive-inner-border" aria-hidden="true"></div>
+              <div class="ogive-glow" aria-hidden="true"></div>
+            </div>
+
+            <figcaption class="armory-plaque">
+              <span class="armory-plaque-title" data-i18n="armoryCaptionTitle">盾与长剑 · SCUTUM ET GLADIUS</span>
+              <span class="armory-plaque-sub" data-i18n="armoryCaptionSub">黑钢纹章 · 孤星与新月之下</span>
+            </figcaption>
+          </figure>
+
+          <!-- Right: Illuminated Codex & The Three Oaths -->
+          <div class="codex-column">
+            <header class="section-header reveal">
+              <p class="section-kicker" data-i18n="codexKicker">CODEX MILITIS</p>
+              <h2 class="section-title" id="codex-heading" data-i18n="codexTitle">孤骑三誓</h2>
+              <p class="section-lead" data-i18n="codexLead">以沉默铸甲，以笃志磨锋。无需喧哗加冕，独行本身即是骑士的徽记。</p>
+            </header>
+
+            <ol class="oath-list" id="oath-list">
+              <!-- Populated & hydrated by js/main.js for clean i18n, with static SEO/no-JS fallback -->
+              <li class="oath-tablet reveal">
+                <div class="oath-numeral" aria-hidden="true"><span>I</span></div>
+                <div class="oath-copy">
+                  <div class="oath-meta">
+                    <span class="oath-latin">VIGILIA</span>
+                    <span class="oath-rule" aria-hidden="true"></span>
+                  </div>
+                  <h3 class="oath-title">孤守 · 清明之境</h3>
+                  <p class="oath-body">独行并非遗世，而是站在高墙与霜夜之间，于喧嚣之外守住一颗不被风雪动摇的剑心。</p>
+                </div>
+              </li>
+              <li class="oath-tablet reveal">
+                <div class="oath-numeral" aria-hidden="true"><span>II</span></div>
+                <div class="oath-copy">
+                  <div class="oath-meta">
+                    <span class="oath-latin">FERRUM</span>
+                    <span class="oath-rule" aria-hidden="true"></span>
+                  </div>
+                  <h3 class="oath-title">淬炼 · 百锻成锋</h3>
+                  <p class="oath-body">如黑钢历暗火反复折叠锻打，不求浮华速成，唯以时间、克制与笃志雕琢每一寸造物。</p>
+                </div>
+              </li>
+              <li class="oath-tablet reveal">
+                <div class="oath-numeral" aria-hidden="true"><span>III</span></div>
+                <div class="oath-copy">
+                  <div class="oath-meta">
+                    <span class="oath-latin">LUMEN</span>
+                    <span class="oath-rule" aria-hidden="true"></span>
+                  </div>
+                  <h3 class="oath-title">秉烛 · 长夜微光</h3>
+                  <p class="oath-body">纵使前路漫漫如无垠黑夜，亦愿于案前燃起一盏不灭之烛，照亮行者与后来者的方向。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECTION III : THE WATCHTOWER & INTERACTIVE CRIMSON WAX SEAL
+         ========================================================== -->
+    <section class="section section--sigillum" id="sigillum" aria-labelledby="sigillum-heading">
+      <div class="container">
+        <header class="section-header section-header--center reveal">
+          <p class="section-kicker" data-i18n="sigillumKicker">SIGILLUM ET HOROLOGIUM</p>
+          <h2 class="section-title" id="sigillum-heading" data-i18n="sigillumTitle">守望台与骑士蜡印</h2>
+        </header>
+
+        <div class="charter-tablet reveal">
+          <!-- Four Decorative Brass Corner Rivets -->
+          <span class="rivet rivet--tl" aria-hidden="true"></span>
+          <span class="rivet rivet--tr" aria-hidden="true"></span>
+          <span class="rivet rivet--bl" aria-hidden="true"></span>
+          <span class="rivet rivet--br" aria-hidden="true"></span>
+
+          <!-- Astronomical Watchtower Strip -->
+          <div class="watch-strip" aria-label="Live medieval astronomical watch">
+            <div class="watch-cell">
+              <div class="moon-dial" id="moon-dial" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <circle cx="22" cy="22" r="19.5" stroke="var(--gold-primary)" stroke-opacity="0.35" stroke-width="0.9"/>
+                  <circle cx="22" cy="22" r="14" fill="#0d0b10" stroke="var(--gold-primary)" stroke-opacity="0.7" stroke-width="1"/>
+                  <path id="moon-lit-path" d="" fill="var(--gold-bright)"/>
+                </svg>
+              </div>
+              <div class="watch-meta">
+                <span class="watch-label" data-i18n="moonLabel">今夜月相</span>
+                <span class="watch-value" id="moon-phase-name">弦月 · Quarter Moon</span>
+              </div>
+            </div>
+
+            <div class="watch-divider" aria-hidden="true"></div>
+
+            <div class="watch-cell watch-cell--center">
+              <span class="watch-label" data-i18n="watchLabel">圣时更漏</span>
+              <span class="watch-value watch-value--accent" id="canonical-hour">MATINS · 子夜守望</span>
+            </div>
+
+            <div class="watch-divider" aria-hidden="true"></div>
+
+            <div class="watch-cell watch-cell--right">
+              <span class="watch-label" data-i18n="yearLabel">纪年</span>
+              <span class="watch-value roman-year-full">ANNO MMXXVI</span>
+            </div>
+          </div>
+
+          <!-- Illuminated Maxim Stage -->
+          <div class="maxim-stage" aria-live="polite">
+            <span class="maxim-counter" id="maxim-counter">I / VII</span>
+            <blockquote class="maxim-quote" id="maxim-quote">
+              <p class="maxim-latin" id="maxim-latin">Solus sed invictus; in silentio acuitur ferrum.</p>
+              <p class="maxim-translation" id="maxim-translation">孤身独行，永不屈服；利刃常于静默中淬锋。</p>
+            </blockquote>
+          </div>
+
+          <!-- Interactive Sculptural Crimson Royal Wax Seal -->
+          <div class="seal-altar">
+            <button type="button" class="wax-seal-btn" id="wax-seal-btn" data-i18n-aria="sealAria" aria-label="启封下一则骑士箴言">
+              <svg class="wax-seal-svg" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+                <defs>
+                  <radialGradient id="wax-body" cx="38%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#c93a40"/>
+                    <stop offset="42%" stop-color="#8f1e25"/>
+                    <stop offset="82%" stop-color="#5a1015"/>
+                    <stop offset="100%" stop-color="#3a080c"/>
+                  </radialGradient>
+                  <radialGradient id="wax-inner" cx="62%" cy="65%" r="65%">
+                    <stop offset="0%" stop-color="#a6262e"/>
+                    <stop offset="65%" stop-color="#6c1319"/>
+                    <stop offset="100%" stop-color="#450a0e"/>
+                  </radialGradient>
+                  <linearGradient id="wax-sheen" x1="26" y1="20" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f7c8b8" stop-opacity="0.38"/>
+                    <stop offset="40%" stop-color="#f7c8b8" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+                  </linearGradient>
+                  <path id="seal-ring-text" d="M 70,70 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
+                </defs>
+
+                <!-- Organic Melted Royal Wax Perimeter -->
+                <path d="M70 8 C84 7 97 11 108 19 C117 26 127 36 130 50 C133 63 133 77 128 90 C123 104 114 115 102 123 C90 130 77 134 62 132 C47 130 33 124 23 113 C13 102 7 87 8 71 C9 56 13 40 22 29 C32 17 53 9 70 8 Z" fill="url(#wax-body)"/>
+                <!-- Soft Raised Melted Wax Lip -->
+                <circle cx="70" cy="70" r="52" stroke="#b5333a" stroke-opacity="0.55" stroke-width="3.2"/>
+                <circle cx="70" cy="70" r="49" fill="url(#wax-inner)" stroke="#3e090d" stroke-width="1.8"/>
+                <circle cx="70" cy="70" r="35" stroke="#d4937a" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 3"/>
+
+                <!-- Circular Embossed Inscription -->
+                <text fill="#e4b39b" fill-opacity="0.58" font-family="Cinzel, serif" font-size="6.4" letter-spacing="2.4">
+                  <textPath href="#seal-ring-text" startOffset="4%">• LONEYKNIGHT • SOLUS SED INVICTUS </textPath>
+                </text>
+
+                <!-- Central Embossed Sword, Star & LK Monogram -->
+                <path d="M70 40 L72.5 64 L70 98 L67.5 64 Z" fill="#e6b89c" fill-opacity="0.65"/>
+                <path d="M56 59 H84" stroke="#e6b89c" stroke-opacity="0.65" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M70 43 L71.4 47.2 L75.6 48.5 L71.4 49.8 L70 54 L68.6 49.8 L64.4 48.5 L68.6 47.2 Z" fill="#f3d4b8" fill-opacity="0.85"/>
+                <text x="53" y="81" text-anchor="middle" fill="#f0cbb0" fill-opacity="0.82" font-family="Cinzel Decorative, Cinzel, serif" font-size="16" font-weight="700">L</text>
+                <text x="87" y="81" text-anchor="middle" fill="#f0cbb0" fill-opacity="0.82" font-family="Cinzel Decorative, Cinzel, serif" font-size="16" font-weight="700">K</text>
+
+                <!-- Specular Gloss Overlay -->
+                <circle cx="70" cy="70" r="56" fill="url(#wax-sheen)"/>
+              </svg>
+            </button>
+            <p class="seal-hint" data-i18n="sealHint">轻触绯红火漆印章，启封下一则骑士箴言</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional Future Sections Container (STRICTLY hidden & empty until user adds articles or repos) -->
+    <div id="optional-archives" hidden></div>
+
+    <!-- ==========================================================
+         SECTION IV : GATE OF THE KEEP
+         ========================================================== -->
+    <section class="section section--gate" id="gate" aria-labelledby="gate-heading">
+      <div class="container container--narrow">
+        <div class="gate-card reveal">
+          <div class="gate-finial" aria-hidden="true">
+            <svg viewBox="0 0 80 42" fill="none">
+              <path d="M40 2 L43.5 14 L55 18 L43.5 22 L40 34 L36.5 22 L25 18 L36.5 14 Z" fill="var(--gold-bright)"/>
+              <path d="M2 18 H21 M59 18 H78" stroke="var(--gold-primary)" stroke-opacity="0.55" stroke-width="1"/>
+              <path d="M31 36 A11 11 0 0 0 49 36 A9 9 0 0 1 31 36 Z" fill="var(--gold-primary)" fill-opacity="0.8"/>
+            </svg>
+          </div>
+
+          <p class="section-kicker" data-i18n="gateKicker">PORTA ARCIUM</p>
+          <h2 class="section-title" id="gate-heading" data-i18n="gateTitle">孤骑之门</h2>
+          <p class="gate-subtitle" data-i18n="gateSubtitle">城门常掩，唯火光不熄。若欲寻踪，可至北方星野之 GitHub 领地。</p>
+
+          <div class="gate-actions">
+            <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--primary">
+              <span class="knight-btn-inner" data-i18n="gateGithubBtn">踏入 GitHub 领地</span>
+            </a>
+            <button type="button" class="knight-btn knight-btn--ghost" id="copy-handle-btn">
+              <span class="knight-btn-inner" data-i18n="gateCopyBtn">拓印骑士名号</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dignified Gothic Footer -->
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-crest">
+      <span>LONEYKNIGHT</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span>SOLUS SED INVICTUS</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span class="roman-year-full">ANNO MMXXVI</span>
+    </p>
+  </footer>
+
+  <!-- Refined Medieval Notification Toast -->
+  <div class="parchment-toast" id="parchment-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./js/site-data.js"></script>
+  <script src="./js/atmosphere.js"></script>
+  <script src="./js/main.js"></script>
 </body>
-
 </html>
