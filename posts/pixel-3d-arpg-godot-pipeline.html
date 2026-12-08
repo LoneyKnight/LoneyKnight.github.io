@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070608">
+  <title>实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现 · LoneyKnight</title>
+  <meta name="description" content="从 @Medivhus 推文演示考证实时 3D 骨骼与像素化渲染管线，并在 Godot 4.7.2 中实机复现低分辨率 SubViewport、正交 Texel Snapping、Bayer 4×4 色阶抖动、3D 深度/法线描边与 Verlet 实时布料披风。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现">
+  <meta property="og:description" content="不是手绘也不是预渲染序列帧：拆解 60fps 丝滑像素 3D 动作的真实管线，并用 Godot 4.7.2 从零搭出可交互对比原型。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/pixel-3d-arpg/pixel-208p.png">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="candle-aura" aria-hidden="true"></div>
+  <div class="vellum-grain" aria-hidden="true"></div>
+
+  <header class="site-header is-scrolled" id="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
+        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
+          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">LONEYKNIGHT</span>
+      </a>
+
+      <nav class="header-actions" aria-label="文章页导航">
+        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
+        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
+          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="pill-text" id="article-vigil-label">炉火</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <article class="article-shell">
+      <a class="article-back" href="../index.html#chronicles">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>返回首页 · CHRONICLES</span>
+      </a>
+
+      <header class="article-hero">
+        <span class="rivet rivet--tl" aria-hidden="true"></span>
+        <span class="rivet rivet--tr" aria-hidden="true"></span>
+        <span class="rivet rivet--bl" aria-hidden="true"></span>
+        <span class="rivet rivet--br" aria-hidden="true"></span>
+
+        <div class="article-meta-row">
+          <span class="article-tag">图形与渲染</span>
+          <span>CHRONICLE III</span>
+          <span class="article-dot">·</span>
+          <time datetime="2026-12-08">2026.12.08</time>
+          <span class="article-dot">·</span>
+          <span>约 7 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title">实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现</h1>
+        <p class="article-lead">
+          一条短短 11 秒的暗黑 ARPG 像素 3D 实机演示，凭借丝滑的跑动转向、翻飞的金色披风与旋转金色符文法阵引发了不少好奇：这种流畅度到底是不是“3D 模型转像素 Shader”？本文先对原片管线做了逐项考证，随后在本地 <strong>Godot 4.7.2（Forward+）</strong> 中零外部资产搭出了一套可一键对比的实验原型，并记录下完整的着色器与调试踩坑经验。
+        </p>
+
+        <div class="article-source">
+          <span>参考影像来源：</span>
+          <a href="https://x.com/Medivhus/status/2129603361196376347" target="_blank" rel="noopener noreferrer">
+            x.com/Medivhus/status/2129603361196376347
+          </a>
+          <span class="article-dot">·</span>
+          <a href="./pixel-3d-arpg-godot-pipeline.md">
+            Markdown 原稿 (.md)
+          </a>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="callout-plaque">
+          <p class="callout-title">CORE INSIGHT · 核心结论</p>
+          <p>
+            这段视频既不是传统手绘像素帧动画，也不是把 3D 动画烘焙成 2D 序列帧（Sprite Sheet），而是典型的<strong>「实时 3D 骨骼与布料模型 + 低分辨率像素化渲染目标 + 动态光影与克制辉光」</strong>路线。它之所以看起来远比传统像素流畅，核心不在画风滤镜，而在底层实打实的 <strong>60fps 连续骨骼插值与次级物理惯性</strong>。
+          </p>
+        </div>
+
+        <h2><span class="sec-num">I.</span>现象考证：推文里的丝滑像素 3D 是怎么做的？</h2>
+
+        <h3>1. 原片背后的工具链线索</h3>
+        <p>
+          虽然原推文本身没有配文，但结合开发者 <code>@Medivhus</code> 主页的近期动态及其在浏览器游戏平台 <strong>Spawn.co</strong> 上公开的模块，可以清晰拼出这套暗黑 ARPG <strong>《Shattered Earth: Corruption》</strong> 的技术栈：
+        </p>
+        <ul>
+          <li><strong>自研 WebGPU 引擎（Lume）</strong>：该项目正迁移至 Spawn.co 推出的原生 2D/3D WebGPU 渲染引擎 <code>Lume</code>，原生支持实时动态点光、长阴影与自定义着色器材质。</li>
+          <li><strong>Blender 3D 骨骼与模块化装备管线（BodyWorks）</strong>：作者同日动态明确提到，他为自制工具 <code>BodyWorks</code> 新增了<strong>披风槽位（cape slot）</strong>与<strong>手持武器槽位（支持 FK 正向动力学握持）</strong>——<code>BodyWorks</code> 本质上是把 Blender 绑定好的人形 <code>.glb</code> 模型拆成皮肤遮罩层、服装笼、装备槽位与分部位碰撞胶囊直接导入引擎实时驱动。</li>
+          <li><strong>放弃 Sprite Sheet 变身方案</strong>：作者在升华形态重做的 WIP 动态中直言，切图/序列帧形态变换体验不理想（<em>"The transform into sheet just doesn't play well"</em>），因此改为现在看到的<strong>实时 3D 披风</strong>。</li>
+        </ul>
+
+        <h3>2. 画面里的三大实锤特征</h3>
+        <ul>
+          <li><strong>60fps 连续运动与透视缩近</strong>：角色奔跑、披风飘摆与地面金色法阵展开均为 30–60fps 连续插值，场景木箱、酒桶、火盆和圆环带有清晰的斜 3/4 透视变形。</li>
+          <li><strong>像素游走 / 边缘抖动（Pixel Shimmer / Crawling）</strong>：当 3D 轮廓、布料边缘与旋转符文在粗像素网格上连续移动时，边缘像素会出现细微的重采样跳动——这是实时 3D 几何体经低分辨率光栅化最典型的标志。</li>
+          <li><strong>实时光影与发光分层</strong>：地牢长阴影随光源投射，火盆与金色法阵的动态暖光实时照亮披风和石砖，再叠加克制的 Bloom 与锐利的白色 <code>+</code> 十字像素星芒，用光影对比取代了传统 1px 黑色描边。</li>
+        </ul>
+
+        <div class="table-wrap">
+          <table class="codex-table">
+            <thead>
+              <tr>
+                <th>3D 转像素路线</th>
+                <th>核心原理</th>
+                <th>视觉特征与工程权衡</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>实时 3D 像素化渲染<br>（推文与本文路线）</td>
+                <td>3D 骨骼/布料实时渲染到低分辨率 <code>SubViewport</code> / <code>RenderTexture</code>（关闭抗锯齿，<code>Nearest</code> 放大），叠加色阶量化、抖动与 Bloom</td>
+                <td>60fps 动作极度丝滑、支持 360° 任意转向、实时换装与物理披风；缺点是透视模式下边缘易游走（正交视角可用 <code>Texel Snapping</code> 消除）</td>
+              </tr>
+              <tr>
+                <td>3D 预渲染转序列帧<br>（《死亡细胞》路线）</td>
+                <td>在 Blender 中做好 3D 动画，按固定帧率（8–12fps）与方向烘焙成 2D Sprite Sheet，常配法线贴图用于 2D 动态打光</td>
+                <td>像素边缘最干净稳定、最接近手绘观感；但朝向、帧率、自由换装与实时物理布料的灵活度明显不如实时 3D</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2><span class="sec-num">II.</span>Godot 4.7.2 实机复现：像素 3D 渲染管线</h2>
+        <p>
+          为了把这套原理拆解到可亲手开关对比的颗粒度，我们在本地 <strong>Godot 4.7.2（Vulkan Forward+）</strong> 中搭建了一个零外部美术依赖的实验 Demo，支持实时切换分辨率（<code>160p / 208p / 320p / Native HD</code>）、相机投影、动画帧率（<code>60 / 12 FPS</code>）、色阶抖动与 3D 深度/法线描边。
+        </p>
+
+        <figure class="blueprint-figure">
+          <svg viewBox="0 0 760 225" fill="none" role="img" aria-label="Godot 4.7 实时 3D 转像素渲染管线示意图">
+            <defs>
+              <marker id="px-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="42" width="142" height="108" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
+            <text x="87" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">3D 实时世界</text>
+            <text x="87" y="96" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">骨骼主角 + 6×8 布料</text>
+            <text x="87" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">动态火盆 / 符文法阵</text>
+            <text x="87" y="134" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">60 FPS / 12 FPS</text>
+
+            <line x1="158" y1="96" x2="188" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+
+            <rect x="194" y="28" width="210" height="136" fill="#110e15" stroke="#c9a45c" stroke-opacity="0.7" stroke-dasharray="3 3"/>
+            <text x="299" y="19" text-anchor="middle" fill="#c9a45c" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.6">LOW-RES SUBVIEWPORT (370×208)</text>
+
+            <rect x="208" y="44" width="182" height="32" fill="#1a1620" stroke="#c9a45c" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="299" y="64" text-anchor="middle" fill="#ebe2d2" font-family="Noto Serif SC, serif" font-size="10.5">Opaque 3D + 无抗锯齿</text>
+
+            <rect x="208" y="84" width="182" height="32" fill="rgba(148,33,41,0.18)" stroke="#e0a96d" stroke-width="1"/>
+            <text x="299" y="104" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="10.5">可选 3D 描边 (priority = -10)</text>
+
+            <rect x="208" y="124" width="182" height="30" fill="#1a1620" stroke="#ecd39c" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="299" y="143" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10.5">透明法阵/星芒 + Screen Bloom</text>
+
+            <line x1="404" y1="96" x2="434" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+
+            <rect x="440" y="42" width="142" height="108" fill="#131016" stroke="#c9a45c" stroke-opacity="0.8" stroke-width="1.2"/>
+            <text x="511" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">Nearest 放大</text>
+            <text x="511" y="96" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">TextureRect</text>
+            <text x="511" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">正交亚像素偏移</text>
+            <text x="511" y="134" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Texel Snapping</text>
+
+            <line x1="582" y1="96" x2="612" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+
+            <rect x="618" y="42" width="126" height="108" fill="rgba(148,33,41,0.16)" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="681" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">屏幕后处理</text>
+            <text x="681" y="96" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Bayer 4×4</text>
+            <text x="681" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">高光保护量化</text>
+            <text x="681" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">暗黑暗角 + 像素光标</text>
+
+            <text x="380" y="198" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.8">REAL-TIME 3D RASTERIZATION → NEAREST UPSCALING → ORDERED DITHER QUANTIZATION</text>
+          </svg>
+          <figcaption>图 1 · Godot 4.7.2 实时 3D 像素化 ARPG 渲染管线架构</figcaption>
+        </figure>
+
+        <h3>1. 关闭全部抗锯齿 + 低分辨率 SubViewport</h3>
+        <p>
+          像素化的核心前提是<strong>杜绝任何平滑插值</strong>：在 <code>SubViewport</code> 上禁用 <code>MSAA</code>、<code>FXAA</code>、<code>TAA</code> 与 <code>Debanding</code>，将内部渲染高度降到 <code>208 px</code>（16:9 窗口下即 <code>370×208</code>），再通过 <code>TEXTURE_FILTER_NEAREST</code> 的全屏 <code>TextureRect</code> 整数倍或最近邻放大输出。
+        </p>
+
+        <h3>2. 正交相机 Texel Snapping（消除平移时的像素闪烁）</h3>
+        <p>
+          在斜 3/4 透视模式下，画面会保留与推文一致的纵深感与轻微像素游走；如果希望镜头 60fps 平滑跟随的同时，让地面砖块和静态建筑<strong>完全不闪烁</strong>，只需切换到正交相机并给 <code>SubViewport</code> 留出 <code>+2 px</code> 冗余边距，把相机在局部 <code>X / Y</code> 轴对齐到世界像素格点，再将亚像素余数反向补偿到 <code>TextureRect.position</code>：
+        </p>
+
+        <div class="formula-plate">
+          <span class="formula-label">ORTHOGRAPHIC SUB-PIXEL TEXEL SNAPPING</span>
+          <div class="math-expr">
+            <span>s<sub>texel</sub> =</span>
+            <span class="math-frac">
+              <span class="num">CamSize</span>
+              <span class="den">H<sub>vp</sub></span>
+            </span>
+            <span>,&nbsp;&nbsp;x<sub>snap</sub> = ⌊</span>
+            <span class="math-frac">
+              <span class="num"><span class="math-vec">p</span> · <span class="math-vec">x</span></span>
+              <span class="den">s<sub>texel</sub></span>
+            </span>
+            <span>⌋ · s<sub>texel</sub>,&nbsp;&nbsp;ΔScreen<sub>x</sub> = −ε<sub>x</sub> · k</span>
+          </div>
+        </div>
+
+        <div class="code-plaque">
+          <div class="code-plaque-bar">GDSCRIPT · SUB-PIXEL CAMERA TEXEL SNAPPING</div>
+          <pre><code>if use_ortho_snap and pixel_height &gt; 0:
+    var px_scale: float = win_size.y / float(pixel_height)
+    var texel_world: float = _camera.size / float(_viewport.size.y)
+    var b: Basis = _camera.global_transform.basis
+    var lx: float = smooth_cam_pos.dot(b.x)
+    var ly: float = smooth_cam_pos.dot(b.y)
+    var lz: float = smooth_cam_pos.dot(b.z)
+    var sx: float = floor(lx / texel_world) * texel_world
+    var sy: float = floor(ly / texel_world) * texel_world
+    var err_x: float = (lx - sx) / texel_world
+    var err_y: float = (ly - sy) / texel_world
+    _camera.global_position = b.x * sx + b.y * sy + b.z * lz
+    _display_rect.position = Vector2(-px_scale - err_x * px_scale, -px_scale + err_y * px_scale)</code></pre>
+        </div>
+
+        <h3>3. 色阶量化、Bayer 4×4 有序抖动与可选 3D 描边</h3>
+        <p>
+          在后处理 Shader（<code>pixel_post.gdshader</code>）中，我们按低分网格坐标查表叠加 <strong>4×4 Bayer 有序抖动</strong> 并做 <code>24</code> 级色阶量化，同时依据亮度保护高光自发光像素，避免金色法阵和火盆被压灰；在 3D 相机前还挂载了一块可选的全屏深度/法线描边片（<code>pixel_outline_3d.gdshader</code>），使用 <code>INV_PROJECTION_MATRIX</code> 兼容 Godot 4 Reverse-Z 深度缓冲，在轮廓深度跳变处压暗暗边、凸法线折痕处提亮高光边。
+        </p>
+
+        <div class="code-plaque">
+          <div class="code-plaque-bar">GLSL · BAYER 4×4 ORDERED DITHER &amp; HIGHLIGHT-SAFE QUANTIZATION</div>
+          <pre><code>float bayer4(ivec2 p) {
+    int idx = (p.y &amp; 3) * 4 + (p.x &amp; 3);
+    const float m[16] = float[16](
+        0.0,  8.0,  2.0, 10.0,
+        12.0, 4.0, 14.0,  6.0,
+        3.0, 11.0,  1.0,  9.0,
+        15.0, 7.0, 13.0,  5.0
+    );
+    return (m[idx] / 16.0) - 0.5;
+}
+
+void fragment() {
+    vec4 col = texture(TEXTURE, UV);
+    vec3 rgb = col.rgb;
+    if (enable_quantize) {
+        ivec2 pix = ivec2(floor(UV * tex_pixel_size));
+        float d = bayer4(pix) * dither_strength / color_steps;
+        float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+        float protect = smoothstep(0.85, 1.3, luma);
+        vec3 q = floor((rgb + d) * color_steps + 0.5) / color_steps;
+        rgb = mix(q, rgb, protect * 0.65);
+    }
+    COLOR = vec4(max(rgb, vec3(0.0)), col.a);
+}</code></pre>
+        </div>
+
+        <h2><span class="sec-num">III.</span>丝滑动作的灵魂：60fps 骨骼与 Verlet 实时布料披风</h2>
+        <p>
+          为了复现推文中极具冲击力的肩挂金色披风，我们在主角肩部挂点后动态构建了一张 <strong>6×8 网格的实时 Verlet 布料</strong>，每帧在世界空间执行数值积分、4 轮结构距离约束与躯干胶囊防穿模：
+        </p>
+
+        <div class="formula-plate">
+          <span class="formula-label">VERLET CLOTH INTEGRATION WITH ASCENSION UPDRAFT</span>
+          <div class="math-expr">
+            <span><span class="math-vec">x</span><sub>t+Δt</sub> = <span class="math-vec">x</span><sub>t</sub> + γ(<span class="math-vec">x</span><sub>t</sub> − <span class="math-vec">x</span><sub>t−Δt</sub>) + (<span class="math-vec">g</span> + <span class="math-vec">f</span><sub>wind</sub> + <span class="math-vec">f</span><sub>updraft</sub>) · Δt<sup>2</sup></span>
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>动态风场与施法上升气流</strong>：跑动转向时由速度与行波正弦风拉出自然甩尾惯性；释放地面金色法阵时注入强向上的 <code>ascend_boost</code> 气流，披风随之高高扬起。</li>
+          <li><strong>60 FPS vs 12 FPS 实时抽帧对照</strong>：Demo 中按 <code>F</code> 键即可把主角关节与披风网格的视觉刷新率切换到传统 <code>12 FPS</code>（保持移动与镜头 60fps），一眼就能分辨高帧率 3D 骨骼插值带来的流畅度鸿沟。</li>
+          <li><strong>程序化金色符文法阵与 <code>+</code> 星芒</strong>：地面圆环由纯数学片元着色器 <code>rune_circle.gdshader</code> 生成双层外环、12 根辐射轮辐与 24 段旋转刻度符文，配合向上飘散的十字 <code>+</code> 公告板像素星芒与结尾青白能量闪片。</li>
+        </ul>
+
+        <h2><span class="sec-num">IV.</span>Godot 4.7.2 实机渲染对比</h2>
+        <p>
+          下面三组画面均由本地 Godot 4.7.2（RTX 4060 · Forward+）对同一场景直接实机抓取。把 <code>208p 像素化</code> 与 <code>Native HD 原生 3D</code> 放在一起看，最能直观拆穿“低模秒变高质感像素 ARPG”的视觉魔法：
+        </p>
+
+        <div class="media-compare-grid">
+          <figure class="media-plate">
+            <img class="is-pixelated" src="../assets/pixel-3d-arpg/pixel-208p.png" alt="Godot 4.7.2 208p 实时像素化渲染效果" loading="lazy">
+            <figcaption>图 2 · 默认 208p 实时像素化（3/4 透视 + Bayer 抖动 + Screen 辉光）</figcaption>
+          </figure>
+          <figure class="media-plate">
+            <img src="../assets/pixel-3d-arpg/native-hd.png" alt="Godot 4.7.2 同帧 Native HD 原生 3D 对照" loading="lazy">
+            <figcaption>图 3 · 同帧切回 Native HD 原生 3D，底层仅是极简低模与程序化贴图</figcaption>
+          </figure>
+        </div>
+
+        <figure class="media-plate">
+          <img class="is-pixelated" src="../assets/pixel-3d-arpg/ortho-outline.png" alt="Godot 4.7.2 正交 Texel Snapping 与 3D 深度法线描边效果" loading="lazy">
+          <figcaption>图 4 · 正交相机 Texel Snapping + 3D 深度/法线描边开启（透明金色法阵与星芒叠于描边之上）</figcaption>
+        </figure>
+
+        <h2><span class="sec-num">V.</span>实机调试踩坑记录</h2>
+        <p>
+          整套原型从编写到自动化截帧验证跑通零报错，过程中踩过四个很典型的 Godot 4.7 工程坑，记录如下供后续复用：
+        </p>
+
+        <div class="table-wrap">
+          <table class="codex-table">
+            <thead>
+              <tr>
+                <th>问题现象</th>
+                <th>根因定位</th>
+                <th>已验证解法</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>金色法阵与火盆过曝成纯白大光团</td>
+                <td><code>GLOW_BLEND_MODE_ADDITIVE</code> 叠加高 <code>intensity (3.4)</code> 与高点光强度（<code>7.2</code>），在低分缓冲里把符文与石砖全部冲白</td>
+                <td>改用 <code>GLOW_BLEND_MODE_SCREEN</code>，收紧 <code>glow_intensity = 0.36</code>、<code>glow_bloom = 0.06</code>、<code>glow_hdr_threshold = 1.18</code>，法阵 <code>intensity</code> 压至 <code>1.45</code> 并收窄中心晕染</td>
+              </tr>
+              <tr>
+                <td>开启 3D 描边后，透明法阵与 <code>+</code> 粒子消失</td>
+                <td>全屏描边 Shader 读取 <code>hint_screen_texture</code>（仅含 Opaque Pass）并绘制 <code>ALPHA = 1.0</code>，默认 <code>render_priority = 0</code> 盖掉了透明特效</td>
+                <td>将描边材质设为 <code>render_priority = -10</code>，法阵与星芒材质设为 <code>render_priority = 5 / 6</code>，保证透明发光层稳定渲染在描边之后</td>
+              </tr>
+              <tr>
+                <td>命令行冷启动报 <code>class_name</code> 未声明</td>
+                <td>新建工程尚未被编辑器扫描导入，<code>.godot/global_script_class_cache.cfg</code> 不存在，全局类名无法解析</td>
+                <td>改用显式 <code>const X = preload("res://scripts/x.gd")</code>，编辑器与 CLI 无头/实机启动均零依赖通过</td>
+              </tr>
+              <tr>
+                <td>退出时报错 <code>1 RID of type Texture leaked</code></td>
+                <td><code>Input.set_custom_mouse_cursor()</code> 持有的动态 <code>ImageTexture</code> 在 <code>RenderingServer</code> 销毁后才析构</td>
+                <td>在主脚本 <code>_exit_tree()</code> 中显式调用 <code>Input.set_custom_mouse_cursor(null)</code>，实现退出零报错零泄漏</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="article-colophon">
+        <p class="colophon-note">图形拆解与 Godot 4.7 实机实验 · LoneyKnight · 2026.12.08</p>
+        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
+          <span class="knight-btn-inner">← 返回首页文章列表</span>
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-crest">
+      <span>LONEYKNIGHT</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span>SOLUS SED INVICTUS</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span class="roman-year-full">ANNO MMXXVI</span>
+    </p>
+  </footer>
+
+  <script src="../js/atmosphere.js"></script>
+  <script>
+    (function () {
+      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
+      const btn = document.getElementById('article-vigil-toggle');
+      const label = document.getElementById('article-vigil-label');
+      const icon = document.getElementById('article-vigil-icon');
+
+      function applyVigil(next) {
+        mode = next;
+        localStorage.setItem('lk_vigil', mode);
+        document.documentElement.setAttribute('data-vigil', mode);
+        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
+        if (icon) {
+          icon.innerHTML =
+            mode === 'hearth'
+              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+        }
+        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
+      }
+
+      applyVigil(mode);
+      if (btn) {
+        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
+      }
+
+      const bar = document.getElementById('reading-progress');
+      const updateProgress = () => {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(2) + '%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

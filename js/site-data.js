@@ -144,6 +144,20 @@ window.LONEYKNIGHT_DATA = {
         'An architectural teardown of maneki-vfx for Godot 4: single-source JSON-to-GLSL compilation, simulation-free analytic vertex-shader particles, contact-sheet multimodal agent loops, and production trade-offs.',
       url: './posts/maneki-vfx-architecture.html',
     },
+    {
+      title: '实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现',
+      titleEn: 'Real-Time 3D-to-Pixel ARPG Rendering & Godot 4.7 Reproduction',
+      date: '2026.12.08',
+      tag: '图形与渲染',
+      tagEn: 'Rendering',
+      readTime: '7 分钟',
+      readTimeEn: '7 min read',
+      summary:
+        '从 @Medivhus 的暗黑像素 ARPG 演示考证实时 3D 骨骼与像素化渲染管线，并在 Godot 4.7.2 中实机复现低分辨率 SubViewport、正交 Texel Snapping、Bayer 4×4 色阶抖动、3D 深度/法线描边与 Verlet 实时布料披风。',
+      summaryEn:
+        'Dissecting @Medivhus’s fluid pixel-3D ARPG clip and rebuilding the full pipeline in Godot 4.7.2: low-res SubViewport, orthographic texel snapping, Bayer 4×4 quantization, depth/normal outlines, and real-time Verlet cloth capes.',
+      url: './posts/pixel-3d-arpg-godot-pipeline.html',
+    },
   ],
 
   /**
