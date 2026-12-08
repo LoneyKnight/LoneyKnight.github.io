@@ -117,6 +117,20 @@ window.LONEYKNIGHT_DATA = {
    */
   articles: [
     {
+      title: '从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场：人机协同视觉演进实录',
+      titleEn: 'From Side-Scroller to 1080p Nordic Pixel Overworld & 50v50 HD-2D Battlefield',
+      date: '2026.12.08',
+      tag: '游戏开发与渲染',
+      tagEn: 'Gamedev & Art',
+      readTime: '10 分钟',
+      readTimeEn: '10 min read',
+      summary:
+        '完整记录 Godot 4.7.2 项目 city-game 的人机协同制作流：50v50 HD-2D 亲自作战/指挥双模式战场、IK 步态与骑兵冲锋修复，以及北欧水粉像素大世界 V1→V5.1 六轮演进（含 1 秒演进动图、t3ssel8r 体积叶簇森林、零锯齿海岸与防跑偏文档固化）。',
+      summaryEn:
+        'Full production log of city-game in Godot 4.7.2: 50v50 HD-2D Action/Command battlefield, IK walk & cavalry gallop fixes, and 6-round Nordic pixel-diorama overworld evolution (1s evolution GIF, t3ssel8r normal-transferred foliage, pixel terrain atlas, and AGENTS.md style lock).',
+      url: './posts/city-game-hd2d-overworld-workflow.html',
+    },
+    {
       title: '《Verse Project》物理化 HUD 与太空硬写实渲染拆解',
       titleEn: 'Dissecting Verse Project: Physicalized HUD & Space Photorealism',
       date: '2026.12.08',

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070608">
+  <title>从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场 · LoneyKnight</title>
+  <meta name="description" content="Godot 4.7.2 项目 city-game 完整人机协同制作实录：HD-2D 50v50 双模式战场、IK 步态与骑兵疾驰修复、北欧水粉像素立体画大世界 V1→V5.1 六轮演进与防跑偏工程固化。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场">
+  <meta property="og:description" content="50v50 HD-2D 双模式战场 + 1080p 北欧水粉像素立体画大世界 V1→V5.1 完整演进实录与避坑沉淀。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/city-game/overworld-final-1080p.webp">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="candle-aura" aria-hidden="true"></div>
+  <div class="vellum-grain" aria-hidden="true"></div>
+
+  <header class="site-header is-scrolled" id="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
+        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
+          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">LONEYKNIGHT</span>
+      </a>
+
+      <nav class="header-actions" aria-label="文章页导航">
+        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
+        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
+          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="pill-text" id="article-vigil-label">炉火</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <article class="article-shell">
+      <a class="article-back" href="../index.html#chronicles">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>返回首页 · CHRONICLES</span>
+      </a>
+
+      <header class="article-hero">
+        <span class="rivet rivet--tl" aria-hidden="true"></span>
+        <span class="rivet rivet--tr" aria-hidden="true"></span>
+        <span class="rivet rivet--bl" aria-hidden="true"></span>
+        <span class="rivet rivet--br" aria-hidden="true"></span>
+
+        <div class="article-meta-row">
+          <span class="article-tag">游戏开发与渲染</span>
+          <span>CHRONICLE IV</span>
+          <span class="article-dot">·</span>
+          <time datetime="2026-12-08">2026.12.08</time>
+          <span class="article-dot">·</span>
+          <span>约 10 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title">从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场：人机协同视觉演进实录</h1>
+        <p class="article-lead">
+          基于 Godot 4.7.2（Forward+ / Windows D3D12）项目 <code>city-game</code>，完整复盘一次由真实视觉挑刺驱动的迭代全流程：从推翻 2D 横版单挑重构 50v50 HD-2D 双模式战场，到北欧水粉像素大世界 V1→V5.1 六轮实机演进、<code>t3ssel8r</code> 体积叶簇森林落地与双层防跑偏规范固化。
+        </p>
+
+        <div class="article-source">
+          <span>Markdown 原文：</span>
+          <a href="https://github.com/LoneyKnight/LoneyKnight.github.io/blob/master/posts/city-game-hd2d-overworld-workflow.md" target="_blank" rel="noopener noreferrer">posts/city-game-hd2d-overworld-workflow.md</a>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="callout-plaque">
+          <p class="callout-title">CORE WORKFLOW · 核心闭环</p>
+          <p>
+            AI 辅助做游戏美术与渲染，真正拉高上限的从来不是“一次生成完美提示词”，而是建立高密度的<strong>「实机渲染 → 局部放大挑刺 → 图形学根因定位 → 着色器/素材/管线改造 → 像素级复验 → 规则固化」</strong>反馈闭环。
+          </p>
+        </div>
+
+        <h2><span class="sec-num">I.</span>第一阶段：告别横版，打造 HD-2D 50v50 双模式战场</h2>
+
+        <h3>1. 方向定调：纵深战场 + 亲自作战 / 指挥双模式</h3>
+        <p>
+          项目起步时只是一个 <code>384×216</code> 的一维横版格斗探针。为了撑起中世纪军团对冲的史诗感，我们确立了三条架构支柱：
+        </p>
+        <ul>
+          <li><strong>有长宽的 2.5D 纵深战场</strong>：使用 Godot 4 俯斜 3D 镜头 + 像素化地表 + 面向镜头的 3/4 视角像素兵种，实现真正的纵深布阵与两军对冲。</li>
+          <li><strong>双模式无缝切换（<code>Tab</code>）</strong>：前期人少时以 <strong>Action 模式</strong>亲自操控银发单肩披风主将走位、连斩、弹反与闪避；中后期切入 <strong>Command 指挥模式</strong>拉高战术视野，通过鼠标拖拽框选或 <code>1/2/3/0</code> 调度步兵队、弓箭队与侧翼骑兵队，下达冲锋、坚守、包抄、齐射与护卫指令。</li>
+          <li><strong>三套战场生态（最高同屏 100 人）</strong>：<code>wilderness</code> 荒野 50v50、<code>siege</code> 城下攻城 50v50 与 <code>ruins</code> 废墟火光 15v15 小战场。</li>
+        </ul>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/battlefield-showcase.webp" alt="HD-2D 50v50 战场四象限实机展示：荒野指挥、荒野亲自作战、城下攻城与废墟火光" loading="lazy">
+          <figcaption>图 1 · HD-2D 战场四象限实机：荒野 50v50 指挥/亲自作战、城下 50v50 与废墟火光 15v15</figcaption>
+        </figure>
+
+        <h3>2. AI 3/4 兵种管线与动作硬伤修复</h3>
+        <p>
+          全兵种均通过 <code>gpt-image-2.6-sunburst</code> 生成 3/4 视角原画，再经 <code>tools/art/build_battlefield_sheets.py</code> 自动抠绿幕、像素降采样、法线贴图烘焙与暗黑主色板锁色。首版跑通后，实机检视立刻抓出两处动作缺陷——<strong>「骑兵冲锋只有一帧」「主角走路双腿没动像滑步」</strong>：
+        </p>
+        <ul>
+          <li><strong>重骑 6 帧 Muybridge 俯枪疾驰</strong>：补出 6 帧完整战马跃步序列（<code>charge_0..5</code>），赋予两翼重骑凿阵真实的速度与马蹄起伏感。</li>
+          <li><strong>主角源分辨率 2-Bone IK 交替步态</strong>：在 <code>tools/art/battlefield_locomotion.py</code> 中对源图执行双腿二骨逆运动学解算，输出 16 帧交替迈步循环后再像素化，彻底消除站桩滑动感。</li>
+        </ul>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/motion-fixes.png" alt="主角 2-Bone IK 迈步循环与重骑 6 帧 Muybridge 俯枪冲锋动作条" loading="lazy">
+          <figcaption>图 2 · 动作修复验收条：主角 2-Bone IK 交替步态（上）与重骑 6 帧俯枪疾驰（下）</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/battlefield-1080p.webp" alt="1080p 50v50 荒野战场指挥模式实机画面" loading="lazy">
+          <figcaption>图 3 · 升级至 1920×1080 后的 50v50 战场指挥模式实机（同时保持 <code>guard_probe.gd</code> 回归 28/28）</figcaption>
+        </figure>
+
+        <h2><span class="sec-num">II.</span>第二阶段：北欧水粉大世界 V1 → V5.1 六轮演进实录</h2>
+        <p>
+          战场定版后，开发转向大世界地图，并以一张<strong>冷阴天北欧海岸水粉像素立体画</strong>作为唯一美学标尺：开阔峡湾、漂移大云影、断裂弧形岸浪、红瓦炊烟麦田村、柔和起伏橄榄林海、高对比雪松与细腻 1×1 px 飘雪。
+        </p>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-evolution.gif" alt="大世界 V1 到 V5.1 八阶段 1 秒间隔演进动图">
+          <figcaption>图 4 · 大世界视觉演进动图（Stage 0 参考图 → V1 低模 3D → V5.1 1080p 终版，1 秒/帧循环）</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-timeline-wall.webp" alt="大世界 8 阶段全景对比墙" loading="lazy">
+          <figcaption>图 5 · 大世界 8 阶段全景对比墙（完整呈现从低模 3D 到北欧水粉像素立体画的演进跨度）</figcaption>
+        </figure>
+
+        <figure class="blueprint-figure">
+          <svg viewBox="0 0 760 248" fill="none" role="img" aria-label="大世界 V1 到 V5.1 反馈驱动视觉演进流程图">
+            <defs>
+              <marker id="cg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+              </marker>
+            </defs>
+
+            <!-- Top Row -->
+            <rect x="14" y="24" width="152" height="74" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
+            <text x="90" y="50" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V1 · 低模 3D 初版</text>
+            <text x="90" y="70" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">跑通行军/渡海/开战闭环</text>
+            <text x="90" y="86" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">12:56 · CONES &amp; BOXES</text>
+
+            <line x1="166" y1="61" x2="202" y2="61" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#cg-arrow)"/>
+
+            <rect x="208" y="24" width="152" height="74" fill="#131016" stroke="#c9a45c" stroke-opacity="0.82" stroke-width="1.2"/>
+            <text x="284" y="50" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V2 · AI 像素立体画</text>
+            <text x="284" y="70" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">13 枚手绘牌片 + 42 色板</text>
+            <text x="284" y="86" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">13:49 · 426x240 BAYER</text>
+
+            <line x1="360" y1="61" x2="396" y2="61" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#cg-arrow)"/>
+
+            <rect x="402" y="24" width="152" height="74" fill="#131016" stroke="#c9a45c" stroke-opacity="0.82" stroke-width="1.2"/>
+            <text x="478" y="50" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V2.5 · 640p &amp; 1080p</text>
+            <text x="478" y="70" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">3× 整数缩放 + 去 DXIL 接缝</text>
+            <text x="478" y="86" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">14:04 · 1920x1080</text>
+
+            <line x1="554" y1="61" x2="590" y2="61" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#cg-arrow)"/>
+
+            <rect x="596" y="24" width="150" height="74" fill="#131016" stroke="#c9a45c" stroke-opacity="0.82" stroke-width="1.2"/>
+            <text x="671" y="50" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V3 · 雪松 &amp; 尾波</text>
+            <text x="671" y="70" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">45/55 雪松 + 开尔文 V 波</text>
+            <text x="671" y="86" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">15:41 · WAKE SHADER</text>
+
+            <!-- Connector down to Row 2 -->
+            <path d="M671 98 V126 H478 V142" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#cg-arrow)"/>
+
+            <!-- Bottom Row (Right -> Left -> Final) -->
+            <rect x="380" y="148" width="196" height="76" fill="#131016" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="478" y="174" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V4 · t3ssel8r 体积叶簇森林</text>
+            <text x="478" y="194" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">球面法线传递 + 船体朝向修正</text>
+            <text x="478" y="210" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">15:52 · NORMAL TRANSFER</text>
+
+            <line x1="380" y1="186" x2="340" y2="186" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#cg-arrow)"/>
+
+            <rect x="114" y="148" width="220" height="76" fill="rgba(148,33,41,0.22)" stroke="#ecd39c" stroke-width="1.4"/>
+            <text x="224" y="174" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">V5.1 · 像素地形 + 零锯齿海岸</text>
+            <text x="224" y="194" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">2×2 无缝贴图 + 船尾精准 V 波 + AGENTS 固化</text>
+            <text x="224" y="210" text-anchor="middle" fill="#ecd39c" font-family="Cinzel, serif" font-size="9">17:46 · LOCKED 1080P BASELINE</text>
+          </svg>
+          <figcaption>图 6 · 每一轮迭代均由实机看图反馈直接触发，直指具体渲染根因</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="codex-table">
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>实机挑刺与诊断</th>
+                <th>核心技术改造</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>V1 → V2</td>
+                <td>「太 3D、很简陋」——几何圆锥树、方块屋与高饱和配色偏离北欧水粉画风。</td>
+                <td>从参考图提取 42 色北欧水粉色板；以 <code>gpt-image-2.6-sunburst</code> 绘制 13 枚建筑/船只/林木像素牌片；改写 <code>unshaded</code> 同步云影海雾 Shader、船只倒影与原生 1px 飘雪。</td>
+              </tr>
+              <tr>
+                <td>V2 → V2.5</td>
+                <td>「味道对了，但像素颗粒太大」——实测参考图内容宽 ~640px，此前 <code>426×240</code> 拉伸 1.5× 叠加粗体素块与 Bayer 棋盘噪点。</td>
+                <td>视口升回原生 <code>640×360</code>（像素量 ×2.25），按 1:1 像素比例重出 83 色柔和高清精灵；去掉 <code>floor(p*2.2)</code> 块化、改旋转各向同性 FBM，并根除 <strong>D3D12 反向 <code>smoothstep</code> 导致的海面矩形接缝</strong>。</td>
+              </tr>
+              <tr>
+                <td>1080p 管线</td>
+                <td>「项目默认分辨率改为 1080」——需要 1080p 原生锐利 HUD 与高清战场，同时不破坏像素网格。</td>
+                <td><code>project.godot</code> 切为 <code>1920×1080</code> + <code>canvas_items</code> + <code>scale=3.0</code>，实现大世界 <code>640×360</code> 精确 <strong>3× 整数像素缩放</strong>，实测大世界点击射线与战场框选零偏差。</td>
+              </tr>
+              <tr>
+                <td>V3</td>
+                <td>「树不如参考图」「船移动没有水波」——高频针叶噪点发碎，航行船只缺水面尾迹。</td>
+                <td>重绘 45/55 黑白对比柔和雪松并铺设深苔绿林底暗影；新建 <code>world_wake.gdshader</code> + 14 节动态轨迹带，呈现弯曲开尔文 V 字白沫与船尾横纹波。</td>
+              </tr>
+              <tr>
+                <td>V4</td>
+                <td>「雪树 OK，无雪树不行」「船朝向反了」——扁平 2D 绿树缺少树冠体量；船原图朝左却沿用朝右骑兵翻转。</td>
+                <td>调研 <code>t3ssel8r</code> 法线传递叶簇与 <code>Slynyrd</code> 4 阶松林技法，构建 <code>leaf_puffs_atlas.png</code> 与 15/11 叶簇 3D 体积树（球面法线传递 + AO + 宏观林海波）；船体与倒影翻转取反 <code>-facing</code>。</td>
+              </tr>
+              <tr>
+                <td>V5 / V5.1</td>
+                <td>「地面贴图与海岸线不行」「船波还有点没对上」——平滑顶点色地表显塑料感；缓坡在 <code>y=0</code> 切出锯齿三角；尾波前伸压入倒影。</td>
+                <td>生成 2×2 无缝 <code>256×256</code> 像素地貌贴图集（草甸/砾滩/雪脊/岩崖）+ 麦田耕垄；重构清晰海岸剖面 + 加密网格 <code>224×184</code> + 湿沙与拍岸白沫；尾波起点收回中后龙骨 <code>pos_xz - _heading * 0.22</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>核心局部改造验收</h3>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-trees-compare.webp" alt="参考图树林与 t3ssel8r 体积叶簇树林同框对比" loading="lazy">
+          <figcaption>图 7 · 无雪林木对比：参考图（左）与 <code>t3ssel8r</code> 法线传递 3D 体积叶簇林海（右）</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-coast-zoom.webp" alt="铁冠堡北岸像素地面贴图与零锯齿湿沙海岸特写" loading="lazy">
+          <figcaption>图 8 · 像素地貌贴图集与零锯齿湿沙/白沫海岸线特写（铁冠堡北岸）</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel is-compact">
+          <img src="../assets/city-game/overworld-wake-zoom.png" alt="航行帆船与船尾中后龙骨精准对齐的开尔文 V 字尾波特写" loading="lazy">
+          <figcaption>图 9 · V5.1 船尾水波与倒影特写：船头朝向与 V 字双臂从船舷中后部对称展开</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-final-1080p.webp" alt="V5.1 1080p 大世界主视角完整实机" loading="lazy">
+          <figcaption>图 10 · V5.1 1080p 大世界主视角定版（琥珀村麦田、峡湾双船、体积橄榄林与雪原）</figcaption>
+        </figure>
+
+        <figure class="media-figure is-pixel">
+          <img src="../assets/city-game/overworld-fortress-1080p.webp" alt="V5.1 1080p 铁冠堡北境雪松谷实机" loading="lazy">
+          <figcaption>图 11 · V5.1 1080p 铁冠堡北境要塞：体积针叶林、45/55 雪松与无锯齿海岸衔接</figcaption>
+        </figure>
+
+        <h2><span class="sec-num">III.</span>关键技术实现与 5 条实战避坑</h2>
+
+        <p>
+          本次无雪树林得以脱胎换骨的核心，在于放弃“整棵树一张 2D 纸片”或“低模几何圆锥”，改用<strong>3D 树冠锚点 + 面向相机叶簇牌片 + 球面法线传递（Normal Transfer）</strong>：
+        </p>
+
+        <div class="code-plaque">
+          <div class="code-plaque-bar">GLSL · SHADERS/WORLD_FOLIAGE.GDSHADER</div>
+          <pre><code>void vertex() {
+    vec3 anchor_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    float sx = length(MODEL_MATRIX[0].xyz);
+    float sy = length(MODEL_MATRIX[1].xyz);
+    float sway = sin(TIME * 1.9 + anchor_w.x * 0.45 + anchor_w.z * 0.35) * 0.035 * COLOR.g;
+
+    vec3 cam_right = normalize(INV_VIEW_MATRIX[0].xyz);
+    vec3 cam_up = normalize(INV_VIEW_MATRIX[1].xyz);
+    vec3 wp = anchor_w + cam_right * (UV2.x * sx + sway) + cam_up * (UV2.y * sy);
+
+    world_pos = wp;
+    world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    v_meta = COLOR.rgb;
+    POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(wp, 1.0);
+}</code></pre>
+        </div>
+
+        <ol>
+          <li><strong>Windows D3D12 严禁反向 <code>smoothstep(high, low, x)</code></strong>：在 SPIR-V → DXIL 下属于未定义行为，会在海面直接切出硬直矩形色块接缝；统一改写为 <code>1.0 - smoothstep(low, high, x)</code>。</li>
+          <li><strong>消除 Value Noise 轴对齐方格</strong>：多层 FBM 倍频间必须乘以 2D 旋转矩阵 <code>mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8))</code> 并搭配无周期伪影的 Dave Hoskins 哈希。</li>
+          <li><strong>严格整数像素缩放</strong>：<code>426×240 → 640×360</code> 的 1.5× 非整数拉伸会产生严重锯齿砖块；切换至 <code>1920×1080</code> + <code>canvas_items (scale=3.0)</code> + <code>640×360</code> SubViewport 后，像素网格精确 3× 对齐。</li>
+          <li><strong>杜绝海岸锯齿三角</strong>：不要让地形在 <code>y = 0</code> 附近缓坡震荡；让岸坡干净跨过海平面、把内陆起伏推迟至岸线以内，并配合湿沙带与拍岸白沫线。</li>
+          <li><strong>绿幕去背不可全局 Despill 绿树</strong>：对松林做全图 <code>G &lt;= max(R, B)</code> 会把树叶洗灰；仅针对高饱和荧光绿边缘外环做去绿边，才能保留纯正北欧橄榄绿。</li>
+        </ol>
+
+        <h2><span class="sec-num">IV.</span>工程固化：防止未来新对话跑偏</h2>
+        <p>
+          为了让多轮实机打磨出的画面标准不随会话结束而遗忘，项目最后落了<strong>双层防跑偏文档</strong>：
+        </p>
+        <ul>
+          <li><strong>自动加载规则 <code>AGENTS.md</code></strong>：位于仓库根目录，每次新开会话自动注入，锁死 1080p 视口管线、树木分工、像素地形与海岸要求、船体朝向与尾波锚点、D3D12 着色器禁区以及战斗 <code>28/28</code> 回归门禁。</li>
+          <li><strong>完整规范手册 <code>docs/overworld_style_guide.md</code></strong>：归档实测北欧水粉色板表、跨着色器同步云影/海雾常量、四条资产生成脚本以及 1080p Forward+ 实机渲染验收命令，强制“任何视觉改动必须出图肉眼复验”。</li>
+        </ul>
+      </div>
+
+      <footer class="article-colophon">
+        <p class="colophon-note">开发制作流程复盘 · LoneyKnight · 2026.12.08</p>
+        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
+          <span class="knight-btn-inner">← 返回首页文章列表</span>
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-crest">
+      <span>LONEYKNIGHT</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span>SOLUS SED INVICTUS</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span class="roman-year-full">ANNO MMXXVI</span>
+    </p>
+  </footer>
+
+  <script src="../js/atmosphere.js"></script>
+  <script>
+    (function () {
+      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
+      const btn = document.getElementById('article-vigil-toggle');
+      const label = document.getElementById('article-vigil-label');
+      const icon = document.getElementById('article-vigil-icon');
+
+      function applyVigil(next) {
+        mode = next;
+        localStorage.setItem('lk_vigil', mode);
+        document.documentElement.setAttribute('data-vigil', mode);
+        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
+        if (icon) {
+          icon.innerHTML =
+            mode === 'hearth'
+              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+        }
+        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
+      }
+
+      applyVigil(mode);
+      if (btn) {
+        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
+      }
+
+      const bar = document.getElementById('reading-progress');
+      const updateProgress = () => {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(2) + '%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
