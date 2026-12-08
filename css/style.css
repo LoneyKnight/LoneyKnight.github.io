@@ -830,12 +830,14 @@ html[data-lang='en'] .knight-btn-inner {
   display: grid;
   grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.15fr);
   gap: clamp(2.5rem, 5.5vw, 5rem);
-  align-items: center;
+  align-items: start;
 }
 
 /* Gothic Pointed-Arch Shrine */
 .armory-shrine {
   margin: 0;
+  position: sticky;
+  top: 6.2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1530,6 +1532,10 @@ html[data-vigil='moon'] .armory-img {
   .codex-grid {
     grid-template-columns: 1fr;
     gap: 3rem;
+  }
+
+  .armory-shrine {
+    position: static;
   }
 
   .ogive-frame {

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070608">
+  <title>Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界 · LoneyKnight</title>
+  <meta name="description" content="逐帧拆解 Godot 4 实时 3D 转高密度像素风战机渲染管线：640×360 亚像素相机对齐、纯 Nearest 零抗锯齿与 3 阶街机光照、只包金属机身的二值 1px 描边与马赫激波环尾焰，以及实战工程边界。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界">
+  <meta property="og:description" content="不靠 MSAA 模糊去闪、不靠 8 方向锁帧：拆解 60 FPS 丝滑滚转与锐利像素兼得的三个渲染管线硬开关及真实工程边界。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="candle-aura" aria-hidden="true"></div>
+  <div class="vellum-grain" aria-hidden="true"></div>
+
+  <header class="site-header is-scrolled" id="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
+        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
+          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">LONEYKNIGHT</span>
+      </a>
+
+      <nav class="header-actions" aria-label="文章页导航">
+        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
+        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
+          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="pill-text" id="article-vigil-label">炉火</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <article class="article-shell">
+      <a class="article-back" href="../index.html#chronicles">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>返回首页 · CHRONICLES</span>
+      </a>
+
+      <header class="article-hero">
+        <span class="rivet rivet--tl" aria-hidden="true"></span>
+        <span class="rivet rivet--tr" aria-hidden="true"></span>
+        <span class="rivet rivet--bl" aria-hidden="true"></span>
+        <span class="rivet rivet--br" aria-hidden="true"></span>
+
+        <div class="article-meta-row">
+          <span class="article-tag">像素渲染</span>
+          <span>CHRONICLE V</span>
+          <span class="article-dot">·</span>
+          <time datetime="2026-12-08">2026.12.08</time>
+          <span class="article-dot">·</span>
+          <span>约 7 分钟阅读</span>
+        </div>
+
+        <h1 class="article-title">Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界</h1>
+        <p class="article-lead">
+          将 3D 战机实时渲染成街机手绘像素风（Hi-Bit 3D Pixel Art）时，开 MSAA 与线性 Mipmap 会让座舱高光、机翼红条和铆钉糊成一团脏色块；强行锁成 8 帧角度步进又会毁掉 60 FPS 滚转手感。本文结合 18 秒同屏对比演示逐帧拆解其「三个渲染硬开关」原理，并客观评估实际落地 Godot 4 工程时的 4 个真实边界。
+        </p>
+
+        <div class="article-source">
+          <span>参考影像来源：</span>
+          <a href="https://x.com/BeyondTheBoxCN/status/2130250368206446946" target="_blank" rel="noopener noreferrer">
+            x.com/BeyondTheBoxCN/status/2130250368206446946
+          </a>
+        </div>
+      </header>
+
+      <div class="prose">
+        <div class="callout-plaque">
+          <p class="callout-title">CORE INSIGHT · 核心思路</p>
+          <p>
+            不要靠抗锯齿与双线性模糊去“掩盖”像素闪烁。<strong>在 <code>640×360</code> 整数倍基准网格下，用「正交亚像素相机对齐 + 全链路纯 Nearest 与 3 阶硬色带光照 + 只包金属机身的二值 1px 轮廓 + 后叠程序化马赫环尾焰」</strong>，把视觉注意力锁死在大块面与锐利轮廓上，从而在 60 FPS 连续滚转下依然呈现接近 CPS2 / NeoGeo 手绘像素的刀锋质感。
+          </p>
+        </div>
+
+        <h2><span class="sec-num">I.</span>三个渲染硬开关的逐帧原理拆解</h2>
+
+        <figure class="blueprint-figure">
+          <svg viewBox="0 0 760 218" fill="none" role="img" aria-label="Godot 4 3D转像素风战机多阶段渲染管线示意图">
+            <defs>
+              <marker id="pj-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+              </marker>
+            </defs>
+
+            <!-- Stage 1 -->
+            <rect x="16" y="38" width="132" height="104" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
+            <text x="82" y="64" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11.5" font-weight="600">开关 1 · 相机对齐</text>
+            <text x="82" y="86" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">Ortho Camera</text>
+            <text x="82" y="104" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">640×360 (642×362)</text>
+            <text x="82" y="122" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="9.5">Texel Grid Snap</text>
+
+            <line x1="148" y1="90" x2="170" y2="90" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#pj-arrow)"/>
+
+            <!-- Stage 2 -->
+            <rect x="176" y="38" width="134" height="104" fill="#131016" stroke="#c9a45c" stroke-opacity="0.8" stroke-width="1.2"/>
+            <text x="243" y="64" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11.5" font-weight="600">开关 2 · 纯 Nearest</text>
+            <text x="243" y="86" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">0 MSAA / 0 Mipmap</text>
+            <text x="243" y="104" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="9.5">3 阶街机 Cel 光照</text>
+            <text x="243" y="122" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="9.5">硬高光 + 冷暗偏移</text>
+
+            <line x1="310" y1="90" x2="332" y2="90" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#pj-arrow)"/>
+
+            <!-- Stage 3A -->
+            <rect x="338" y="38" width="130" height="104" fill="#131016" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="403" y="64" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11.5" font-weight="600">开关 3A · 机身描边</text>
+            <text x="403" y="86" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="9.5">仅不透明金属机身</text>
+            <text x="403" y="104" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">4-Neighbor Depth+N</text>
+            <text x="403" y="122" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="9.5">严格 0/1 二值 1px</text>
+
+            <line x1="468" y1="90" x2="490" y2="90" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#pj-arrow)"/>
+
+            <!-- Stage 3B -->
+            <rect x="496" y="38" width="122" height="104" fill="rgba(148,33,41,0.18)" stroke="#ecd39c" stroke-width="1.2"/>
+            <text x="557" y="64" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11.5" font-weight="600">开关 3B · 加力尾焰</text>
+            <text x="557" y="86" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">Post-Outline Pass</text>
+            <text x="557" y="104" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="9.5">6 节 X 型马赫激波环</text>
+            <text x="557" y="122" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9.5">blend_add 蓝紫外鞘</text>
+
+            <line x1="618" y1="90" x2="640" y2="90" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#pj-arrow)"/>
+
+            <!-- Stage 4 -->
+            <rect x="646" y="38" width="98" height="104" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
+            <text x="695" y="66" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11.5" font-weight="600">整数放大</text>
+            <text x="695" y="88" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">3× Nearest</text>
+            <text x="695" y="106" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9.5">1920×1080</text>
+            <text x="695" y="124" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="9">+ 亚像素反向偏移</text>
+
+            <!-- Sub-pixel remainder bypass arc -->
+            <path d="M82 142 V176 H695 V148" stroke="#c9a45c" stroke-opacity="0.65" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#pj-arrow)"/>
+            <text x="388" y="194" text-anchor="middle" fill="#c9a45c" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.6">SUB-PIXEL REMAINDER SHIFT · 60 FPS SMOOTH MOTION WITH ZERO PIXEL CRAWL</text>
+          </svg>
+          <figcaption>图 1 · Godot 4 实时 3D 像素风战机渲染管线与三个硬开关的作用位置</figcaption>
+        </figure>
+
+        <h3>1. 开关一：1:1 像素网格 + 亚像素相机对齐（00:04–00:07）</h3>
+        <p>
+          演示选择的低分辨率基准是 <strong><code>640×360</code></strong>——这恰恰是现代独立像素游戏的黄金比例：放大到 <code>1080p</code> 正好 <strong>3×</strong>、到 <code>1440p (2K)</code> 正好 <strong>4×</strong>、到 <code>4K</code> 正好 <strong>6×</strong>，在主流 16:9 显示器上全部为严格整数倍正方形像素，彻底杜绝“大小像素（Mixels）”。
+        </p>
+        <p>
+          为了消除相机平移时的像素边缘爬行（Pixel Crawl），采用经典的 <strong>t3ssel8r 相机空间 Texel Snapping</strong> 方案：使用正交相机（Orthographic <code>Camera3D</code>）渲染到 <code>640×360</code>（实际可预留 2px 边缘缓冲设为 <code>642×362</code>）的 <code>SubViewport</code>，保证全屏每颗像素对应的世界长度恒定；每帧将相机位置投影到局部正交基 (<strong>R</strong>, <strong>U</strong>) 向下取整吸附网格，再把舍掉的小数余数传给外层全屏放大 Quad / <code>TextureRect</code> 做反向平滑偏移：
+        </p>
+
+        <div class="formula-plate">
+          <span class="formula-label">ORTHOGRAPHIC TEXEL SNAPPING &amp; SUB-PIXEL REMAINDER</span>
+          <div class="math-expr">
+            <span>texelSize =</span>
+            <span class="math-frac">
+              <span class="num">orthoSize</span>
+              <span class="den">viewportHeight</span>
+            </span>
+            <span>,&nbsp;&nbsp;Δ = <span class="math-vec">P</span><sub>exact</sub> − floor(</span>
+            <span class="math-frac">
+              <span class="num"><span class="math-vec">P</span><sub>exact</sub></span>
+              <span class="den">texelSize</span>
+            </span>
+            <span>) · texelSize</span>
+          </div>
+        </div>
+
+        <p>
+          仔细观察演示 00:05–00:06 右下角的 2× 放大镜可以发现：只开这一步时画面仍标注着 <code>STILL BLURRY (MSAA+MIP)</code>——整数网格与相机对齐只管“缩放不畸变、平移不爬行”，只要抗锯齿与线性贴图过滤还开着，座舱盖边缘依然发灰发糊。
+        </p>
+
+        <h3>2. 开关二：纯 Nearest 零抗锯齿 + 3 阶街机光照（00:07–00:10）</h3>
+        <p>
+          视频 00:08 切开第二个开关后，2× 放大镜里的白色装甲板、黄黑警示条、铆钉颗粒和青色座舱瞬间从“脏色块”切换成刀锋般锐利的街机手绘像素。这里需要两层设置同时到位：
+        </p>
+        <ul>
+          <li><strong>全链路关闭模糊采样</strong>：<code>SubViewport</code> 显式关闭 <code>MSAA 3D</code>、<code>Screen Space AA (FXAA)</code> 与 <code>TAA</code>；机身贴图导入关闭线性 Mipmap 并在 Shader 中声明 <code>filter_nearest</code>；外层显示 <code>SubViewportTexture</code> 的 <code>TextureRect</code> 设为 <code>TEXTURE_FILTER_NEAREST</code>。</li>
+          <li><strong>3 阶街机硬色带光照（3-Band Arcade Lighting）</strong>：连续光滑的 Lambert / PBR 渐变被压进低分网格后，旋转时会产生大量来回闪烁的杂乱过渡灰阶。在 Godot 4 的 <code>light()</code> 函数里用 <code>step()</code> 将漫反射硬切为<strong>暗部 / 中间调 / 亮面</strong> 3 阶，再叠加一层硬边块状高光（例如青色座舱盖上干脆的 2 阶青白反光带）和暗部冷色偏移（Hue Shifting），立刻锁定大块面的视觉稳定性。</li>
+        </ul>
+
+        <div class="code-plaque">
+          <div class="code-plaque-bar">GODOT 4 SHADER · 3-BAND ARCADE LIGHT SNIPPET</div>
+          <pre><code>shader_type spatial;
+render_mode diffuse_toon, specular_toon;
+
+uniform sampler2D albedo_tex : source_color, filter_nearest;
+uniform vec3 shadow_tint : source_color = vec3(0.42, 0.48, 0.62);
+
+void fragment() {
+    ALBEDO = texture(albedo_tex, UV).rgb;
+}
+
+void light() {
+    float ndl = dot(NORMAL, LIGHT);
+    // 3 阶硬切：暗部 / 中间调 / 高光面
+    float band = mix(0.28, 0.72, step(0.05, ndl));
+    band = mix(band, 1.08, step(0.55, ndl));
+    vec3 lit_tint = mix(shadow_tint, vec3(1.0), step(0.05, ndl));
+
+    // 座舱与金属硬边块状高光
+    vec3 h = normalize(VIEW + LIGHT);
+    float spec = step(0.96, dot(NORMAL, h)) * 0.45;
+
+    DIFFUSE_LIGHT += ALBEDO * lit_tint * LIGHT_COLOR * ATTENUATION * band;
+    SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * spec;
+}</code></pre>
+        </div>
+
+        <h3>3. 开关三：机身专属二值 1px 描边 + 超音速马赫环加力尾焰（00:11–00:18）</h3>
+        <ul>
+          <li><strong>只包金属机身的二值 1px 描边（Hull-Only Binary 1px Contour）</strong>：传统全屏深度/法线后处理常会把半透明火焰也套上难看的黑边，或者做出发灰的粗轮廓。正确做法是在 <code>640×360</code> 缓冲中，<strong>仅对不透明金属机身层</strong>做<strong>4 邻域（上下左右 1px，避免 8 邻域斜角出现 2px 粗疙瘩）</strong>的深度跳变 + 法线夹角检测，输出严格 0/1 二值深色轮廓——外轮廓深炭黑包边，内部结构接缝（主翼折线、引擎舱）靠法线差异勾出极细内线。</li>
+          <li><strong>蓝紫外鞘 + 6 节 X 型马赫激波环尾焰（00:12 放大镜）</strong>：尾焰并非散装粒子烟雾，而是双喷口后的<strong>程序化 3D 锥形/交叉面片 Shader</strong>，在机身描边 Pass <strong>之后</strong>以 <code>blend_add</code>（加色混合）绘制，从而完全避开黑描边污染。Shader 沿轴向 <code>v</code> 用周期波函数构造 6 节交叉菱形亮核（暖粉/橙白），外层叠加蓝紫菲涅尔渐变鞘与少量离散火星，既具物理辨识度又自然契合像素网格。</li>
+        </ul>
+
+        <h2><span class="sec-num">II.</span>客观评估：视频没明说的 4 个真实工程边界</h2>
+        <p>
+          演示效果非常亮眼，但把这套方法真正搬进可玩游戏时，有四个必须提前看清的前提与陷阱：
+        </p>
+        <ol>
+          <li><strong>Camera Snap 只治「平移爬行」，无法消灭「3D 自由滚转的像素步进」</strong>：亚像素相机对齐在数学上只解决镜头平移；机身做 60 FPS 连续 3D 滚转时，斜线光栅化步进（Pixel Popping）客观存在。演示看着极稳，其实依托于三个隐藏条件：<strong>战机占屏比极高</strong>（在 <code>640×360</code> 中跨度超 300 像素，已属 Hi-Bit 高密度像素风，步进跳动被大幅稀释）、大块面红白蓝涂装，以及硬描边与 3 阶色带锁住了视觉重心。若战机缩小到传统 STG 里的 <code>48×48</code> 像素，细碎铆钉贴图在纯 Nearest 下仍会剧烈闪烁。</li>
+          <li><strong>「全关 Mipmap + 纯 Nearest」依赖稳定的 1:1 Texel 密度</strong>：演示使用固定焦距正交视角，贴图像素与屏幕像素近似 1:1，因此关闭 Mipmap 极其锐利。若换成<strong>透视相机</strong>或支持大幅拉远缩放，高分贴图 + 无 Mipmap + Nearest 会迅速爆发莫尔纹与雪花噪点——实战中需锁定正交焦距、按像素密度专门绘制低分贴图，或改用 <code>Nearest Mipmap</code> 做离散阶梯切换。</li>
+          <li><strong>非 16:9 屏幕的整数缩放适配</strong>：<code>640×360</code> 通吃 1080p / 2K / 4K，但在 Steam Deck（16:10）或 21:9 带鱼屏上，应锁定垂直高度 <code>360px</code> 并动态扩展水平 <code>SubViewport</code> 宽度，再结合黑边整数缩放或 <code>Sharp Bilinear</code> 轻锐化策略兜底。</li>
+          <li><strong>尾焰属于现代 Hi-Bit 混搭，而非纯复古索引色</strong>：00:12 放大镜中蓝紫尾焰边缘带柔和半透明加色渐变，现代 HD-2D 观感极佳；若项目追求 100% 复古机能限制质感，可将尾焰 Alpha 改为 <code>Bayer 4×4</code> 有序抖动裁切并接入调色板量化。</li>
+        </ol>
+
+        <h2><span class="sec-num">III.</span>Godot 4 最小复现管线清单</h2>
+        <div class="table-wrap">
+          <table class="codex-table">
+            <thead>
+              <tr>
+                <th>渲染环节</th>
+                <th>Godot 4 关键配置 / Shader 要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>低分离屏缓冲</td>
+                <td><code>SubViewport</code> 设为 <code>640×360</code>（含 2px 缓冲 <code>642×362</code>），<code>msaa_3d = DISABLED</code>、<code>screen_space_aa = DISABLED</code>、<code>use_taa = false</code></td>
+              </tr>
+              <tr>
+                <td>正交相机与亚像素对齐</td>
+                <td>正交 <code>Camera3D</code> 按相机局部基对齐 <code>texelSize</code> 网格；小数余数传入外层 <code>TextureRect</code> Shader 做反向 UV 偏移，外层设 <code>FILTER_NEAREST</code></td>
+              </tr>
+              <tr>
+                <td>机身材质与 3 阶光照</td>
+                <td>贴图禁线性 Mipmap + <code>filter_nearest</code>；<code>light()</code> 内用 <code>step()</code> 切 3 阶漫反射 + 硬边块状高光 + 暗部冷色偏移</td>
+              </tr>
+              <tr>
+                <td>机身专属 1px 描边</td>
+                <td>不透明机身 Pass 后执行 4 邻域深度 + 法线差分，严格二值输出 1px 轮廓；通过 Pass 顺序 / Render Layer 排除半透明尾焰</td>
+              </tr>
+              <tr>
+                <td>马赫激波环加力尾焰</td>
+                <td>双喷口独立 <code>blend_add</code> + <code>unshaded</code> 锥形网格，Shader 沿轴向周期生成 6 节 X 型橙白亮核 + 蓝紫菲涅尔外鞘</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="article-colophon">
+        <p class="colophon-note">3D 像素化渲染管线拆解 · LoneyKnight · 2026.12.08</p>
+        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
+          <span class="knight-btn-inner">← 返回首页文章列表</span>
+        </a>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <p class="footer-crest">
+      <span>LONEYKNIGHT</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span>SOLUS SED INVICTUS</span>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <span class="roman-year-full">ANNO MMXXVI</span>
+    </p>
+  </footer>
+
+  <script src="../js/atmosphere.js"></script>
+  <script>
+    (function () {
+      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
+      const btn = document.getElementById('article-vigil-toggle');
+      const label = document.getElementById('article-vigil-label');
+      const icon = document.getElementById('article-vigil-icon');
+
+      function applyVigil(next) {
+        mode = next;
+        localStorage.setItem('lk_vigil', mode);
+        document.documentElement.setAttribute('data-vigil', mode);
+        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
+        if (icon) {
+          icon.innerHTML =
+            mode === 'hearth'
+              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+        }
+        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
+      }
+
+      applyVigil(mode);
+      if (btn) {
+        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
+      }
+
+      const bar = document.getElementById('reading-progress');
+      const updateProgress = () => {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(2) + '%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

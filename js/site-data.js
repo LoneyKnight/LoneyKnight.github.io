@@ -117,6 +117,20 @@ window.LONEYKNIGHT_DATA = {
    */
   articles: [
     {
+      title: 'Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界',
+      titleEn: 'Godot 4 3D-to-Pixel-Art Jet Pipeline: Three Sharp Switches & Trade-offs',
+      date: '2026.12.08',
+      tag: '像素渲染',
+      tagEn: 'Pixel Rendering',
+      readTime: '7 分钟',
+      readTimeEn: '7 min read',
+      summary:
+        '抛弃 MSAA / Mipmap 模糊去闪与 8 方向锁帧：逐帧拆解 640×360 亚像素相机对齐、纯 Nearest + 3 阶街机光照、只包金属机身的二值 1px 描边与马赫激波环尾焰，以及实战落地的 4 个真实边界。',
+      summaryEn:
+        'Skip MSAA blur and angle-locking: a frame-by-frame breakdown of 640×360 sub-pixel camera snapping, pure Nearest + 3-band arcade cel lighting, hull-only binary 1px outlines, Mach shock-diamond afterburners, and 4 real production trade-offs.',
+      url: './posts/godot4-3d-pixel-jet-pipeline.html',
+    },
+    {
       title: '从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场：人机协同视觉演进实录',
       titleEn: 'From Side-Scroller to 1080p Nordic Pixel Overworld & 50v50 HD-2D Battlefield',
       date: '2026.12.08',
