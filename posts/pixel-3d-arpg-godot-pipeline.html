@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070608">
+  <meta name="theme-color" content="#131b22">
   <title>实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现 · LoneyKnight</title>
   <meta name="description" content="从 @Medivhus 推文演示考证实时 3D 骨骼与像素化渲染管线，并在 Godot 4.7.2 中实机复现低分辨率 SubViewport、正交 Texel Snapping、Bayer 4×4 色阶抖动、3D 深度/法线描边与 Verlet 实时布料披风。">
   <meta property="og:type" content="article">
@@ -14,62 +14,79 @@
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/article.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('lk_theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
-  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
-  <div class="candle-aura" aria-hidden="true"></div>
-  <div class="vellum-grain" aria-hidden="true"></div>
 
-  <header class="site-header is-scrolled" id="site-header">
-    <div class="header-inner">
+  <!-- Sticky Pixel Craft Header -->
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
       <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
-        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
-          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
-          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        <svg class="brand-crest" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="2" width="9" height="1" fill="var(--ink)"/>
+          <rect x="2" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="12" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="3" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="11" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="10" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="5" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="9" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="6" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="8" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="7" y="13" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="4" width="2" height="2" fill="var(--rust)"/>
+          <rect x="7" y="4" width="1" height="8" fill="var(--gold)"/>
+          <rect x="5" y="6" width="5" height="1" fill="var(--gold)"/>
         </svg>
-        <span class="brand-name">LONEYKNIGHT</span>
+        <span class="brand-text">
+          <span class="brand-name">LONEYKNIGHT</span>
+          <span class="brand-sub">像素渲染与独立游戏工坊</span>
+        </span>
       </a>
 
       <nav class="header-actions" aria-label="文章页导航">
-        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
-        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
-          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="pill-text" id="article-vigil-label">炉火</span>
+        <a class="header-nav-link" href="../index.html#devlogs">工程日志</a>
+        <button type="button" class="px-btn" id="article-theme-toggle" aria-label="切换深浅色主题">
+          <span id="article-theme-icon" aria-hidden="true"></span>
+          <span id="article-theme-label">雪原浅色</span>
         </button>
+        <a class="px-btn px-btn--rust" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">
+          <span>GitHub ↗</span>
+        </a>
       </nav>
     </div>
   </header>
 
   <main class="article-page">
     <article class="article-shell">
-      <a class="article-back" href="../index.html#chronicles">
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>返回首页 · CHRONICLES</span>
-      </a>
+      <div class="article-nav-row">
+        <a class="article-back" href="../index.html#devlogs">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+          </svg>
+          <span>返回工坊首页 · DEVLOGS</span>
+        </a>
+      </div>
 
+      <div class="article-plate">
       <header class="article-hero">
-        <span class="rivet rivet--tl" aria-hidden="true"></span>
-        <span class="rivet rivet--tr" aria-hidden="true"></span>
-        <span class="rivet rivet--bl" aria-hidden="true"></span>
-        <span class="rivet rivet--br" aria-hidden="true"></span>
 
         <div class="article-meta-row">
           <span class="article-tag">图形与渲染</span>
-          <span>CHRONICLE III</span>
+          <span class="article-log-id">LOG #03</span>
           <span class="article-dot">·</span>
           <time datetime="2026-12-08">2026.12.08</time>
           <span class="article-dot">·</span>
@@ -101,7 +118,7 @@
           </p>
         </div>
 
-        <h2><span class="sec-num">I.</span>现象考证：推文里的丝滑像素 3D 是怎么做的？</h2>
+        <h2><span class="sec-num">01</span>现象考证：推文里的丝滑像素 3D 是怎么做的？</h2>
 
         <h3>1. 原片背后的工具链线索</h3>
         <p>
@@ -144,7 +161,7 @@
           </table>
         </div>
 
-        <h2><span class="sec-num">II.</span>Godot 4.7.2 实机复现：像素 3D 渲染管线</h2>
+        <h2><span class="sec-num">02</span>Godot 4.7.2 实机复现：像素 3D 渲染管线</h2>
         <p>
           为了把这套原理拆解到可亲手开关对比的颗粒度，我们在本地 <strong>Godot 4.7.2（Vulkan Forward+）</strong> 中搭建了一个零外部美术依赖的实验 Demo，支持实时切换分辨率（<code>160p / 208p / 320p / Native HD</code>）、相机投影、动画帧率（<code>60 / 12 FPS</code>）、色阶抖动与 3D 深度/法线描边。
         </p>
@@ -153,47 +170,47 @@
           <svg viewBox="0 0 760 225" fill="none" role="img" aria-label="Godot 4.7 实时 3D 转像素渲染管线示意图">
             <defs>
               <marker id="px-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
               </marker>
             </defs>
 
-            <rect x="16" y="42" width="142" height="108" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
-            <text x="87" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">3D 实时世界</text>
-            <text x="87" y="96" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">骨骼主角 + 6×8 布料</text>
-            <text x="87" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">动态火盆 / 符文法阵</text>
-            <text x="87" y="134" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">60 FPS / 12 FPS</text>
+            <rect x="16" y="42" width="142" height="108" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+            <text x="87" y="72" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">3D 实时世界</text>
+            <text x="87" y="96" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">骨骼主角 + 6×8 布料</text>
+            <text x="87" y="114" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">动态火盆 / 符文法阵</text>
+            <text x="87" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">60 FPS / 12 FPS</text>
 
-            <line x1="158" y1="96" x2="188" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+            <line x1="158" y1="96" x2="188" y2="96" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#px-arrow)"/>
 
-            <rect x="194" y="28" width="210" height="136" fill="#110e15" stroke="#c9a45c" stroke-opacity="0.7" stroke-dasharray="3 3"/>
-            <text x="299" y="19" text-anchor="middle" fill="#c9a45c" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.6">LOW-RES SUBVIEWPORT (370×208)</text>
+            <rect x="194" y="28" width="210" height="136" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.7" stroke-dasharray="3 3"/>
+            <text x="299" y="19" text-anchor="middle" fill="var(--svg-accent)" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" letter-spacing="1.6">LOW-RES SUBVIEWPORT (370×208)</text>
 
-            <rect x="208" y="44" width="182" height="32" fill="#1a1620" stroke="#c9a45c" stroke-opacity="0.65" stroke-width="1"/>
-            <text x="299" y="64" text-anchor="middle" fill="#ebe2d2" font-family="Noto Serif SC, serif" font-size="10.5">Opaque 3D + 无抗锯齿</text>
+            <rect x="208" y="44" width="182" height="32" fill="var(--svg-node-alt)" stroke="var(--svg-accent)" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="299" y="64" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10.5">Opaque 3D + 无抗锯齿</text>
 
-            <rect x="208" y="84" width="182" height="32" fill="rgba(148,33,41,0.18)" stroke="#e0a96d" stroke-width="1"/>
-            <text x="299" y="104" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="10.5">可选 3D 描边 (priority = -10)</text>
+            <rect x="208" y="84" width="182" height="32" fill="var(--svg-highlight)" stroke="var(--svg-rust)" stroke-width="1"/>
+            <text x="299" y="104" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10.5">可选 3D 描边 (priority = -10)</text>
 
-            <rect x="208" y="124" width="182" height="30" fill="#1a1620" stroke="#ecd39c" stroke-opacity="0.65" stroke-width="1"/>
-            <text x="299" y="143" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10.5">透明法阵/星芒 + Screen Bloom</text>
+            <rect x="208" y="124" width="182" height="30" fill="var(--svg-node-alt)" stroke="var(--svg-heading)" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="299" y="143" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10.5">透明法阵/星芒 + Screen Bloom</text>
 
-            <line x1="404" y1="96" x2="434" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+            <line x1="404" y1="96" x2="434" y2="96" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#px-arrow)"/>
 
-            <rect x="440" y="42" width="142" height="108" fill="#131016" stroke="#c9a45c" stroke-opacity="0.8" stroke-width="1.2"/>
-            <text x="511" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">Nearest 放大</text>
-            <text x="511" y="96" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">TextureRect</text>
-            <text x="511" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">正交亚像素偏移</text>
-            <text x="511" y="134" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Texel Snapping</text>
+            <rect x="440" y="42" width="142" height="108" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.8" stroke-width="1.2"/>
+            <text x="511" y="72" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">Nearest 放大</text>
+            <text x="511" y="96" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">TextureRect</text>
+            <text x="511" y="114" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">正交亚像素偏移</text>
+            <text x="511" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Texel Snapping</text>
 
-            <line x1="582" y1="96" x2="612" y2="96" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#px-arrow)"/>
+            <line x1="582" y1="96" x2="612" y2="96" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#px-arrow)"/>
 
-            <rect x="618" y="42" width="126" height="108" fill="rgba(148,33,41,0.16)" stroke="#ecd39c" stroke-width="1.2"/>
-            <text x="681" y="72" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">屏幕后处理</text>
-            <text x="681" y="96" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Bayer 4×4</text>
-            <text x="681" y="114" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">高光保护量化</text>
-            <text x="681" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">暗黑暗角 + 像素光标</text>
+            <rect x="618" y="42" width="126" height="108" fill="var(--svg-highlight)" stroke="var(--svg-heading)" stroke-width="1.2"/>
+            <text x="681" y="72" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">屏幕后处理</text>
+            <text x="681" y="96" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Bayer 4×4</text>
+            <text x="681" y="114" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">高光保护量化</text>
+            <text x="681" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">暗黑暗角 + 像素光标</text>
 
-            <text x="380" y="198" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.8">REAL-TIME 3D RASTERIZATION → NEAREST UPSCALING → ORDERED DITHER QUANTIZATION</text>
+            <text x="380" y="198" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" letter-spacing="1.8">REAL-TIME 3D RASTERIZATION → NEAREST UPSCALING → ORDERED DITHER QUANTIZATION</text>
           </svg>
           <figcaption>图 1 · Godot 4.7.2 实时 3D 像素化 ARPG 渲染管线架构</figcaption>
         </figure>
@@ -275,7 +292,7 @@ void fragment() {
 }</code></pre>
         </div>
 
-        <h2><span class="sec-num">III.</span>丝滑动作的灵魂：60fps 骨骼与 Verlet 实时布料披风</h2>
+        <h2><span class="sec-num">03</span>丝滑动作的灵魂：60fps 骨骼与 Verlet 实时布料披风</h2>
         <p>
           为了复现推文中极具冲击力的肩挂金色披风，我们在主角肩部挂点后动态构建了一张 <strong>6×8 网格的实时 Verlet 布料</strong>，每帧在世界空间执行数值积分、4 轮结构距离约束与躯干胶囊防穿模：
         </p>
@@ -293,7 +310,7 @@ void fragment() {
           <li><strong>程序化金色符文法阵与 <code>+</code> 星芒</strong>：地面圆环由纯数学片元着色器 <code>rune_circle.gdshader</code> 生成双层外环、12 根辐射轮辐与 24 段旋转刻度符文，配合向上飘散的十字 <code>+</code> 公告板像素星芒与结尾青白能量闪片。</li>
         </ul>
 
-        <h2><span class="sec-num">IV.</span>Godot 4.7.2 实机渲染对比</h2>
+        <h2><span class="sec-num">04</span>Godot 4.7.2 实机渲染对比</h2>
         <p>
           下面三组画面均由本地 Godot 4.7.2（RTX 4060 · Forward+）对同一场景直接实机抓取。把 <code>208p 像素化</code> 与 <code>Native HD 原生 3D</code> 放在一起看，最能直观拆穿“低模秒变高质感像素 ARPG”的视觉魔法：
         </p>
@@ -314,7 +331,7 @@ void fragment() {
           <figcaption>图 4 · 正交相机 Texel Snapping + 3D 深度/法线描边开启（透明金色法阵与星芒叠于描边之上）</figcaption>
         </figure>
 
-        <h2><span class="sec-num">V.</span>实机调试踩坑记录</h2>
+        <h2><span class="sec-num">05</span>实机调试踩坑记录</h2>
         <p>
           整套原型从编写到自动化截帧验证跑通零报错，过程中踩过四个很典型的 Godot 4.7 工程坑，记录如下供后续复用：
         </p>
@@ -356,61 +373,31 @@ void fragment() {
 
       <footer class="article-colophon">
         <p class="colophon-note">图形拆解与 Godot 4.7 实机实验 · LoneyKnight · 2026.12.08</p>
-        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
-          <span class="knight-btn-inner">← 返回首页文章列表</span>
-        </a>
+        <a class="px-btn" href="../index.html#devlogs">← 返回工坊首页</a>
       </footer>
+      </div>
     </article>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-rule" aria-hidden="true"></div>
-    <p class="footer-crest">
-      <span>LONEYKNIGHT</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span>SOLUS SED INVICTUS</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span class="roman-year-full">ANNO MMXXVI</span>
-    </p>
+    <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-sign">
+        <svg class="wb-star-px" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="0" width="1" height="7" fill="currentColor"/>
+          <rect x="0" y="3" width="7" height="1" fill="currentColor"/>
+          <rect x="2" y="2" width="3" height="3" fill="currentColor"/>
+        </svg>
+        <span>LONEYKNIGHT</span>
+        <span>·</span>
+        <span>2026</span>
+      </span>
+      <div class="footer-links">
+        <a href="../index.html#devlogs">← 工程日志</a>
+        <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
   </footer>
 
-  <script src="../js/atmosphere.js"></script>
-  <script>
-    (function () {
-      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
-      const btn = document.getElementById('article-vigil-toggle');
-      const label = document.getElementById('article-vigil-label');
-      const icon = document.getElementById('article-vigil-icon');
-
-      function applyVigil(next) {
-        mode = next;
-        localStorage.setItem('lk_vigil', mode);
-        document.documentElement.setAttribute('data-vigil', mode);
-        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
-        if (icon) {
-          icon.innerHTML =
-            mode === 'hearth'
-              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
-              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
-        }
-        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
-      }
-
-      applyVigil(mode);
-      if (btn) {
-        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
-      }
-
-      const bar = document.getElementById('reading-progress');
-      const updateProgress = () => {
-        if (!bar) return;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        bar.style.width = pct.toFixed(2) + '%';
-      };
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      updateProgress();
-    })();
-  </script>
+  <script src="../js/article.js"></script>
 </body>
 </html>

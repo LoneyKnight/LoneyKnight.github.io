@@ -1,75 +1,92 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070608">
+  <meta name="theme-color" content="#131b22">
   <title>《Verse Project》物理化 HUD 与太空硬写实渲染拆解 · LoneyKnight</title>
   <meta name="description" content="从逐帧画面拆解 UE5 硬核太空模拟 MMO《Verse Project》的 3D 硬件组合平显（Combiner HUD）、无视差准直投影、手持平板 AR 与 NASA 级真空写实光影管线。">
   <meta property="og:type" content="article">
   <meta property="og:title" content="《Verse Project》物理化 HUD 与太空硬写实渲染拆解">
   <meta property="og:description" content="放弃传统 2D 游戏 UI 与讨好式环境补光：拆解物理化玻璃平显、准直投影数学与太空硬写实摄影管线。">
-  <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/city-game/overworld-final-1080p.webp">
 
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/article.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('lk_theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
-  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
-  <div class="candle-aura" aria-hidden="true"></div>
-  <div class="vellum-grain" aria-hidden="true"></div>
 
-  <header class="site-header is-scrolled" id="site-header">
-    <div class="header-inner">
+  <!-- Sticky Pixel Craft Header -->
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
       <a href="../index.html" class="brand-mark" aria-label="返回 LoneyKnight 首页">
-        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
-          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
-          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+        <svg class="brand-crest" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="2" width="9" height="1" fill="var(--ink)"/>
+          <rect x="2" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="12" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="3" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="11" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="10" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="5" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="9" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="6" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="8" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="7" y="13" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="4" width="2" height="2" fill="var(--rust)"/>
+          <rect x="7" y="4" width="1" height="8" fill="var(--gold)"/>
+          <rect x="5" y="6" width="5" height="1" fill="var(--gold)"/>
         </svg>
-        <span class="brand-name">LONEYKNIGHT</span>
+        <span class="brand-text">
+          <span class="brand-name">LONEYKNIGHT</span>
+          <span class="brand-sub">像素渲染与独立游戏工坊</span>
+        </span>
       </a>
 
       <nav class="header-actions" aria-label="文章页导航">
-        <a class="header-nav-link" href="../index.html#chronicles">文章</a>
-        <button type="button" class="pill-btn" id="article-vigil-toggle" aria-label="切换炉火/寒月氛围">
-          <span class="pill-icon" id="article-vigil-icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="pill-text" id="article-vigil-label">炉火</span>
+        <a class="header-nav-link" href="../index.html#devlogs">工程日志</a>
+        <button type="button" class="px-btn" id="article-theme-toggle" aria-label="切换深浅色主题">
+          <span id="article-theme-icon" aria-hidden="true"></span>
+          <span id="article-theme-label">雪原浅色</span>
         </button>
+        <a class="px-btn px-btn--rust" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">
+          <span>GitHub ↗</span>
+        </a>
       </nav>
     </div>
   </header>
 
   <main class="article-page">
     <article class="article-shell">
-      <a class="article-back" href="../index.html#chronicles">
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>返回首页 · CHRONICLES</span>
-      </a>
+      <div class="article-nav-row">
+        <a class="article-back" href="../index.html#devlogs">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5 L7 10 L12.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+          </svg>
+          <span>返回工坊首页 · DEVLOGS</span>
+        </a>
+      </div>
 
+      <div class="article-plate">
       <header class="article-hero">
-        <span class="rivet rivet--tl" aria-hidden="true"></span>
-        <span class="rivet rivet--tr" aria-hidden="true"></span>
-        <span class="rivet rivet--bl" aria-hidden="true"></span>
-        <span class="rivet rivet--br" aria-hidden="true"></span>
 
         <div class="article-meta-row">
           <span class="article-tag">图形与渲染</span>
-          <span>CHRONICLE I</span>
+          <span class="article-log-id">LOG #01</span>
           <span class="article-dot">·</span>
           <time datetime="2026-12-08">2026.12.08</time>
           <span class="article-dot">·</span>
@@ -97,7 +114,7 @@
           </p>
         </div>
 
-        <h2><span class="sec-num">I.</span>物理化 HUD 的设计与工程实现</h2>
+        <h2><span class="sec-num">01</span>物理化 HUD 的设计与工程实现</h2>
 
         <p>
           演示片段中展示了两套高度一致的 <strong>Diegetic UI（叙事内界面）</strong>：前 7 秒的<strong>座舱独立悬装玻璃平显（Combiner HUD）</strong>，以及后段登月/着陆演示中的<strong>手持三防平板 AR 扫描界面</strong>。
@@ -120,60 +137,60 @@
           <svg viewBox="0 0 760 250" fill="none" role="img" aria-label="三层物理化平显深度与准直投影结构示意图">
             <defs>
               <linearGradient id="bp-glass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0.06"/>
+                <stop offset="0%" stop-color="var(--svg-accent)" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="var(--svg-accent)" stop-opacity="0.06"/>
               </linearGradient>
               <marker id="bp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
               </marker>
             </defs>
 
             <!-- Subtle Grid -->
-            <path d="M20 218 H740" stroke="#c9a45c" stroke-opacity="0.22" stroke-dasharray="4 4"/>
-            <text x="380" y="238" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="10" letter-spacing="2.4">DEPTH AXIS · CAMERA TO INFINITY</text>
+            <path d="M20 218 H740" stroke="var(--svg-accent)" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+            <text x="380" y="238" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="10" letter-spacing="2.4">DEPTH AXIS · CAMERA TO INFINITY</text>
 
             <!-- Node 1: Camera -->
-            <rect x="24" y="84" width="96" height="68" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
-            <text x="72" y="112" text-anchor="middle" fill="#f3dda2" font-family="Cinzel, serif" font-size="11">CAMERA</text>
-            <text x="72" y="132" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="11">6DoF 弹簧阻尼</text>
+            <rect x="24" y="84" width="96" height="68" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="72" y="112" text-anchor="middle" fill="var(--svg-heading)" font-family="JetBrains Mono, Consolas, monospace" font-size="11">CAMERA</text>
+            <text x="72" y="132" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="11">6DoF 弹簧阻尼</text>
 
             <!-- Node 2: Physical Frame + Glass + Emissive UI Stack -->
-            <rect x="172" y="34" width="218" height="164" fill="#110e15" stroke="#c9a45c" stroke-opacity="0.45" stroke-dasharray="3 3"/>
-            <text x="281" y="24" text-anchor="middle" fill="#c9a45c" font-family="Cinzel, serif" font-size="10" letter-spacing="1.8">COMBINER HUD ASSEMBLY</text>
+            <rect x="172" y="34" width="218" height="164" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+            <text x="281" y="24" text-anchor="middle" fill="var(--svg-accent)" font-family="JetBrains Mono, Consolas, monospace" font-size="10" letter-spacing="1.8">COMBINER HUD ASSEMBLY</text>
 
-            <rect x="186" y="48" width="54" height="136" fill="#1c1820" stroke="#c9a45c" stroke-width="1.3"/>
-            <text x="213" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">实体框</text>
-            <text x="213" y="122" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Lit PBR</text>
-            <text x="213" y="138" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Depth W</text>
+            <rect x="186" y="48" width="54" height="136" fill="var(--svg-node-alt)" stroke="var(--svg-accent)" stroke-width="1.3"/>
+            <text x="213" y="102" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="11">实体框</text>
+            <text x="213" y="122" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Lit PBR</text>
+            <text x="213" y="138" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Depth W</text>
 
-            <rect x="254" y="48" width="54" height="136" fill="url(#bp-glass)" stroke="#ecd39c" stroke-width="1.2"/>
-            <text x="281" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">物理玻璃</text>
-            <text x="281" y="122" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Fresnel</text>
-            <text x="281" y="138" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Smudge</text>
+            <rect x="254" y="48" width="54" height="136" fill="url(#bp-glass)" stroke="var(--svg-heading)" stroke-width="1.2"/>
+            <text x="281" y="102" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="11">物理玻璃</text>
+            <text x="281" y="122" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Fresnel</text>
+            <text x="281" y="138" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Smudge</text>
 
-            <rect x="322" y="48" width="54" height="136" fill="rgba(148,33,41,0.22)" stroke="#e0a96d" stroke-width="1.2"/>
-            <text x="349" y="102" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">全息 UI</text>
-            <text x="349" y="122" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Additive</text>
-            <text x="349" y="138" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="9">Depth T</text>
+            <rect x="322" y="48" width="54" height="136" fill="var(--svg-highlight)" stroke="var(--svg-rust)" stroke-width="1.2"/>
+            <text x="349" y="102" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="11">全息 UI</text>
+            <text x="349" y="122" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Additive</text>
+            <text x="349" y="138" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Depth T</text>
 
             <!-- Node 3: Cockpit Struts -->
-            <rect x="444" y="66" width="114" height="104" fill="#131016" stroke="#c9a45c" stroke-opacity="0.55" stroke-width="1.2"/>
-            <text x="501" y="108" text-anchor="middle" fill="#ebe2d2" font-family="Noto Serif SC, serif" font-size="12">座舱斜梁</text>
-            <text x="501" y="128" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">BADGER 仪表台</text>
-            <text x="501" y="146" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="9">Parallax Layer</text>
+            <rect x="444" y="66" width="114" height="104" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.55" stroke-width="1.2"/>
+            <text x="501" y="108" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12">座舱斜梁</text>
+            <text x="501" y="128" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">BADGER 仪表台</text>
+            <text x="501" y="146" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Parallax Layer</text>
 
             <!-- Node 4: 3D World Target -->
-            <circle cx="678" cy="118" r="44" fill="#131016" stroke="#c9a45c" stroke-width="1.2" stroke-dasharray="4 3"/>
-            <circle cx="678" cy="118" r="10" fill="none" stroke="#f3dda2" stroke-width="1.3"/>
-            <path d="M678 100 V136 M660 118 H696" stroke="#f3dda2" stroke-opacity="0.65" stroke-width="1"/>
-            <text x="678" y="182" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="11">3D 空间目标 / 激光</text>
+            <circle cx="678" cy="118" r="44" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <circle cx="678" cy="118" r="10" fill="none" stroke="var(--svg-heading)" stroke-width="1.3"/>
+            <path d="M678 100 V136 M660 118 H696" stroke="var(--svg-heading)" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="678" y="182" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="11">3D 空间目标 / 激光</text>
 
             <!-- Ray-Plane Projection Line -->
-            <line x1="120" y1="118" x2="178" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
-            <line x1="390" y1="118" x2="438" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
-            <line x1="558" y1="118" x2="626" y2="118" stroke="#c9a45c" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
-            <path d="M120 100 Q395 40 668 110" stroke="#f3dda2" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>
-            <text x="488" y="54" text-anchor="middle" fill="#f3dda2" font-family="Cinzel, serif" font-size="9.5" letter-spacing="1.2">RAY-PLANE INTERSECTION &amp; COLLIMATION</text>
+            <line x1="120" y1="118" x2="178" y2="118" stroke="var(--svg-accent)" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <line x1="390" y1="118" x2="438" y2="118" stroke="var(--svg-accent)" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <line x1="558" y1="118" x2="626" y2="118" stroke="var(--svg-accent)" stroke-width="1.3" marker-end="url(#bp-arrow)"/>
+            <path d="M120 100 Q395 40 668 110" stroke="var(--svg-heading)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="560" y="42" text-anchor="middle" fill="var(--svg-heading)" font-family="JetBrains Mono, Consolas, monospace" font-size="9" letter-spacing="0.6">RAY-PLANE INTERSECTION &amp; COLLIMATION</text>
           </svg>
           <figcaption>图 1 · 物理化组合平显（Combiner HUD）的三层渲染堆栈与空间视差关系</figcaption>
         </figure>
@@ -234,7 +251,7 @@
           演示 00:11 处宇航员手持平板的 <code>AR MODE</code> 同样遵循叙事内逻辑：实体三防平板屏幕绑定一张由背面 <code>SceneCapture2D</code> 实时渲染的动态 <code>RenderTarget</code>；着陆区与火箭上的黄色全息线框与扫描线通过专用线框 Mesh 或 <code>Custom Stencil / Post-Process Pass</code> 配合独立可见通道（<code>ShowOnlyActors</code> / <code>OnlyOwnerSee</code>）实现，使其<strong>仅出现在平板相机画面里</strong>，最后在屏幕材质上叠加一层极薄的 2D 取景框与环境反光。
         </p>
 
-        <h2><span class="sec-num">II.</span>写实风格拆解：为什么像 NASA 实拍？</h2>
+        <h2><span class="sec-num">02</span>写实风格拆解：为什么像 NASA 实拍？</h2>
 
         <p>
           这套画面并不是单靠堆砌面数或暴力光线追踪做出来的，它的核心竞争力在于<strong>严格克制的物理光学规律</strong>。
@@ -244,41 +261,41 @@
           <svg viewBox="0 0 760 200" fill="none" role="img" aria-label="太空硬写实光影与光学镜头响应管线图">
             <defs>
               <marker id="bp-arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c9a45c"/>
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-accent)"/>
               </marker>
             </defs>
 
-            <rect x="20" y="42" width="154" height="106" fill="#131016" stroke="#c9a45c" stroke-width="1.2"/>
-            <text x="97" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">极端光源设置</text>
-            <text x="97" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">SkyLight ≈ 0</text>
-            <text x="97" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Sun Angle 0.53°</text>
-            <text x="97" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">刀锋硬阴影</text>
+            <rect x="20" y="42" width="154" height="106" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-width="1.2"/>
+            <text x="97" y="74" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">极端光源设置</text>
+            <text x="97" y="98" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">SkyLight ≈ 0</text>
+            <text x="97" y="116" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Sun Angle 0.53°</text>
+            <text x="97" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">刀锋硬阴影</text>
 
-            <line x1="174" y1="95" x2="206" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+            <line x1="174" y1="95" x2="206" y2="95" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
 
-            <rect x="212" y="42" width="160" height="106" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
-            <text x="292" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">尺度与材质分化</text>
-            <text x="292" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Nanite + ISM</text>
-            <text x="292" y="116" text-anchor="middle" fill="#c7bba6" font-family="Noto Serif SC, serif" font-size="10">工业丝印贴花比例尺</text>
-            <text x="292" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">高反照率真实 Bounce</text>
+            <rect x="212" y="42" width="160" height="106" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="292" y="74" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">尺度与材质分化</text>
+            <text x="292" y="98" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Nanite + ISM</text>
+            <text x="292" y="116" text-anchor="middle" fill="var(--svg-ink)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">工业丝印贴花比例尺</text>
+            <text x="292" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">高反照率真实 Bounce</text>
 
-            <line x1="372" y1="95" x2="404" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+            <line x1="372" y1="95" x2="404" y2="95" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
 
-            <rect x="410" y="42" width="154" height="106" fill="#131016" stroke="#c9a45c" stroke-opacity="0.7" stroke-width="1.2"/>
-            <text x="487" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">物理相机响应</text>
-            <text x="487" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">ACES Filmic</text>
-            <text x="487" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Auto Exposure</text>
-            <text x="487" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">低饱和中性工业色板</text>
+            <rect x="410" y="42" width="154" height="106" fill="var(--svg-node)" stroke="var(--svg-accent)" stroke-opacity="0.7" stroke-width="1.2"/>
+            <text x="487" y="74" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">物理相机响应</text>
+            <text x="487" y="98" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">ACES Filmic</text>
+            <text x="487" y="116" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Auto Exposure</text>
+            <text x="487" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">低饱和中性工业色板</text>
 
-            <line x1="564" y1="95" x2="596" y2="95" stroke="#c9a45c" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
+            <line x1="564" y1="95" x2="596" y2="95" stroke="var(--svg-accent)" stroke-width="1.2" marker-end="url(#bp-arrow2)"/>
 
-            <rect x="602" y="42" width="138" height="106" fill="rgba(148,33,41,0.16)" stroke="#ecd39c" stroke-width="1.2"/>
-            <text x="671" y="74" text-anchor="middle" fill="#f3dda2" font-family="Noto Serif SC, serif" font-size="12" font-weight="600">光学镜头瑕疵</text>
-            <text x="671" y="98" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Convolution Bloom</text>
-            <text x="671" y="116" text-anchor="middle" fill="#c7bba6" font-family="Cinzel, serif" font-size="10">Anamorphic Flare</text>
-            <text x="671" y="134" text-anchor="middle" fill="#938878" font-family="Noto Serif SC, serif" font-size="10">镜片鬼影 Ghosts</text>
+            <rect x="602" y="42" width="138" height="106" fill="var(--svg-highlight)" stroke="var(--svg-heading)" stroke-width="1.2"/>
+            <text x="671" y="74" text-anchor="middle" fill="var(--svg-heading)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="12" font-weight="600">光学镜头瑕疵</text>
+            <text x="671" y="98" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Convolution Bloom</text>
+            <text x="671" y="116" text-anchor="middle" fill="var(--svg-ink)" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Anamorphic Flare</text>
+            <text x="671" y="134" text-anchor="middle" fill="var(--svg-muted)" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="10">镜片鬼影 Ghosts</text>
 
-            <text x="380" y="180" text-anchor="middle" fill="#938878" font-family="Cinzel, serif" font-size="10" letter-spacing="2">90% DEEP VOID SHADOW + 10% RAZOR-SHARP SOLAR HIGHLIGHT</text>
+            <text x="380" y="180" text-anchor="middle" fill="var(--svg-muted)" font-family="JetBrains Mono, Consolas, monospace" font-size="10" letter-spacing="2">90% DEEP VOID SHADOW + 10% RAZOR-SHARP SOLAR HIGHLIGHT</text>
           </svg>
           <figcaption>图 2 · 太空硬写实画风的四大核心光学支柱</figcaption>
         </figure>
@@ -313,7 +330,7 @@
           <li><strong>轨道级大气散射与昼夜材质</strong>：基于物理的瑞利 / 米氏散射（Rayleigh / Mie Scattering）塑造蓝色大气边缘，太阳夹角驱动晨昏线过渡并在背阳面混合城市夜景自发光贴图。</li>
         </ul>
 
-        <h2><span class="sec-num">III.</span>最小原型复现清单</h2>
+        <h2><span class="sec-num">03</span>最小原型复现清单</h2>
         <p>
           若希望在 UE5 或 Unity（URP / HDRP）中快速验证一套同款视觉原型，可以按以下五个核心模块拆解落地：
         </p>
@@ -354,63 +371,31 @@
 
       <footer class="article-colophon">
         <p class="colophon-note">整理自技术拆解笔记 · LoneyKnight · 2026.12.08</p>
-        <a class="knight-btn knight-btn--ghost" href="../index.html#chronicles">
-          <span class="knight-btn-inner">← 返回首页文章列表</span>
-        </a>
+        <a class="px-btn" href="../index.html#devlogs">← 返回工坊首页</a>
       </footer>
+      </div>
     </article>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-rule" aria-hidden="true"></div>
-    <p class="footer-crest">
-      <span>LONEYKNIGHT</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span>SOLUS SED INVICTUS</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span class="roman-year-full">ANNO MMXXVI</span>
-    </p>
+    <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-sign">
+        <svg class="wb-star-px" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="0" width="1" height="7" fill="currentColor"/>
+          <rect x="0" y="3" width="7" height="1" fill="currentColor"/>
+          <rect x="2" y="2" width="3" height="3" fill="currentColor"/>
+        </svg>
+        <span>LONEYKNIGHT</span>
+        <span>·</span>
+        <span>2026</span>
+      </span>
+      <div class="footer-links">
+        <a href="../index.html#devlogs">← 工程日志</a>
+        <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
   </footer>
 
-  <script src="../js/atmosphere.js"></script>
-  <script>
-    (function () {
-      // Sync saved Hearth / Moonlit Vigil mode with homepage
-      let mode = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
-      const btn = document.getElementById('article-vigil-toggle');
-      const label = document.getElementById('article-vigil-label');
-      const icon = document.getElementById('article-vigil-icon');
-
-      function applyVigil(next) {
-        mode = next;
-        localStorage.setItem('lk_vigil', mode);
-        document.documentElement.setAttribute('data-vigil', mode);
-        if (label) label.textContent = mode === 'hearth' ? '炉火' : '寒月';
-        if (icon) {
-          icon.innerHTML =
-            mode === 'hearth'
-              ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
-              : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
-        }
-        if (window.LoneyAtmosphere) window.LoneyAtmosphere.setMode(mode);
-      }
-
-      applyVigil(mode);
-      if (btn) {
-        btn.addEventListener('click', () => applyVigil(mode === 'hearth' ? 'moon' : 'hearth'));
-      }
-
-      // Reading progress bar
-      const bar = document.getElementById('reading-progress');
-      const updateProgress = () => {
-        if (!bar) return;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        bar.style.width = pct.toFixed(2) + '%';
-      };
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      updateProgress();
-    })();
-  </script>
+  <script src="../js/article.js"></script>
 </body>
 </html>

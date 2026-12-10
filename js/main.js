@@ -1,472 +1,476 @@
 /**
- * LoneyKnight — Main Interactive Controller
- * - Roman numeral year
- * - Mathematical lunar phase dial (SVG terminator)
- * - Medieval canonical hour watch
- * - Interactive Royal Crimson Wax Seal maxim cycler
- * - Hearth Vigil / Moonlit Watch switcher & ZH/EN i18n
- * - Strictly hidden optional future archive renderer (renders nothing while empty)
+ * LoneyKnight — Hi-Bit Pixel Craft Workbench Controller
+ * - Fjord Dark / Snow Light theme switcher (synced with article pages via lk_theme)
+ * - ZH / EN i18n switcher (lk_lang)
+ * - 5-Mode Interactive Shader & Engine Workbench Monitor + Draggable HD/208p Comparator
+ * - Personal 16x16 Pixel Knight Avatar micro-interaction & city-game Palette Swatch copy
+ * - Topic Filter Inspector + Data-Driven Devlog Feed + Optional Future Repositories Hook
+ * - Full-Screen Pixel Lightbox with 1:1 Nearest / Smooth toggle
  */
 (function () {
   const DATA = window.LONEYKNIGHT_DATA;
   if (!DATA) return;
 
-  const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-
+  let currentTheme = localStorage.getItem('lk_theme') === 'light' ? 'light' : 'dark';
   let currentLang = localStorage.getItem('lk_lang') === 'en' ? 'en' : 'zh';
-  let currentVigil = localStorage.getItem('lk_vigil') === 'moon' ? 'moon' : 'hearth';
-  let currentMaximIndex = 0;
+  let currentModeId = (DATA.workbenchModes && DATA.workbenchModes[0] && DATA.workbenchModes[0].id) || 'compare';
+  let activeTopic = 'ALL';
+  let splitPct = 50;
+  let quipIdx = 0;
   let toastTimer = null;
 
-  /* ------------------------------------------------------------------------
-     Utility: Year -> Roman Numerals
-     ------------------------------------------------------------------------ */
-  function toRoman(num) {
-    const map = [
-      [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
-      [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
-      [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
-    ];
-    let n = Math.max(1, Math.floor(num));
-    let out = '';
-    for (const [val, sym] of map) {
-      while (n >= val) {
-        out += sym;
-        n -= val;
-      }
-    }
-    return out;
+  const toastEl = document.getElementById('wb-toast');
+  const lightboxEl = document.getElementById('px-lightbox');
+  const lightboxImg = document.getElementById('px-lightbox-img');
+  const lightboxTitle = document.getElementById('px-lightbox-title');
+  const lightboxPixelBtn = document.getElementById('px-lightbox-pixel');
+  const lightboxCloseBtn = document.getElementById('px-lightbox-close');
+
+  function t(key) {
+    const dict = (DATA.i18n && DATA.i18n[currentLang]) || (DATA.i18n && DATA.i18n.zh) || {};
+    return dict[key] || key;
   }
 
-  function updateRomanYears() {
-    const romanYear = toRoman(new Date().getFullYear());
-    document.querySelectorAll('.roman-year').forEach((el) => {
-      el.textContent = romanYear;
-    });
-    document.querySelectorAll('.roman-year-full').forEach((el) => {
-      el.textContent = `ANNO ${romanYear}`;
-    });
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+    }, 2200);
   }
 
-  /* ------------------------------------------------------------------------
-     Astronomical Lunar Phase Computation + Geometric SVG Path
-     ------------------------------------------------------------------------ */
-  function getLunarPhase(date) {
-    const synodic = 29.53058867;
-    const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
-    const diffDays = (date.getTime() - knownNewMoon) / 86400000;
-    let age = diffDays % synodic;
-    if (age < 0) age += synodic;
-    const phase = age / synodic; // 0..1
-
-    const phases = [
-      { max: 0.03, zh: '朔月 · 新夜', en: 'New Moon' },
-      { max: 0.22, zh: '蛾眉初月', en: 'Waxing Crescent' },
-      { max: 0.28, zh: '上弦月', en: 'First Quarter' },
-      { max: 0.47, zh: '盈凸月', en: 'Waxing Gibbous' },
-      { max: 0.53, zh: '望月 · 满轮', en: 'Full Moon' },
-      { max: 0.72, zh: '亏凸月', en: 'Waning Gibbous' },
-      { max: 0.78, zh: '下弦月', en: 'Last Quarter' },
-      { max: 0.97, zh: '残月孤钩', en: 'Waning Crescent' },
-      { max: 1.01, zh: '朔月 · 新夜', en: 'New Moon' },
-    ];
-
-    const info = phases.find((p) => phase <= p.max) || phases[0];
-    return { phase, zh: info.zh, en: info.en };
-  }
-
-  function renderMoonDial() {
-    const pathEl = document.getElementById('moon-lit-path');
-    const nameEl = document.getElementById('moon-phase-name');
-    if (!pathEl || !nameEl) return;
-
-    const { phase, zh, en } = getLunarPhase(new Date());
-    nameEl.textContent = currentLang === 'zh' ? zh : en;
-
-    const cx = 22;
-    const cy = 22;
-    const r = 13.4;
-    const topY = (cy - r).toFixed(2);
-    const botY = (cy + r).toFixed(2);
-
-    if (phase < 0.02 || phase > 0.98) {
-      pathEl.setAttribute('d', '');
-      return;
-    }
-
-    if (Math.abs(phase - 0.5) < 0.02) {
-      pathEl.setAttribute(
-        'd',
-        `M ${cx} ${topY} A ${r} ${r} 0 1 1 ${cx} ${botY} A ${r} ${r} 0 1 1 ${cx} ${topY} Z`
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg),
+        () => showToast(successMsg)
       );
-      return;
-    }
-
-    const rx = Math.max(0.2, Math.abs(Math.cos(phase * Math.PI * 2)) * r).toFixed(2);
-    let d = '';
-
-    if (phase < 0.5) {
-      // Waxing: right limb lit (sweep 1 from top to bottom)
-      const termSweep = phase < 0.25 ? 0 : 1;
-      d = `M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} A ${rx} ${r} 0 0 ${termSweep} ${cx} ${topY} Z`;
     } else {
-      // Waning: left limb lit (sweep 0 from top to bottom)
-      const termSweep = phase < 0.75 ? 0 : 1;
-      d = `M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} A ${rx} ${r} 0 0 ${termSweep} ${cx} ${topY} Z`;
+      showToast(successMsg);
+    }
+  }
+
+  function sunMoonSvg(isDark) {
+    return isDark
+      ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke-linecap="square"/></svg>'
+      : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8 5.6 5.6 0 1 0 13.2 9.8Z" stroke-linejoin="round"/></svg>';
+  }
+
+  /* ------------------------------------------------------------------------
+     Theme & Language Application
+     ------------------------------------------------------------------------ */
+  function applyTheme(theme, announce) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    localStorage.setItem('lk_theme', currentTheme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', currentTheme === 'light' ? '#ebe6db' : '#131b22');
+
+    const iconEl = document.getElementById('theme-icon');
+    const labelEl = document.getElementById('theme-label');
+    if (iconEl) iconEl.innerHTML = sunMoonSvg(currentTheme === 'dark');
+    if (labelEl) labelEl.textContent = currentTheme === 'dark' ? t('themeToLight') : t('themeToDark');
+
+    if (announce) {
+      showToast(currentTheme === 'light' ? t('toastThemeLight') : t('toastThemeDark'));
+    }
+  }
+
+  function applyI18n() {
+    document.documentElement.setAttribute('lang', currentLang === 'zh' ? 'zh-CN' : 'en');
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    const langLabel = document.getElementById('lang-label');
+    if (langLabel) langLabel.textContent = currentLang === 'zh' ? 'EN' : '中文';
+
+    const themeLabel = document.getElementById('theme-label');
+    if (themeLabel) themeLabel.textContent = currentTheme === 'dark' ? t('themeToLight') : t('themeToDark');
+  }
+
+  /* ------------------------------------------------------------------------
+     Workbench Monitor (5 Real Captures + Draggable HD/208p Comparator)
+     ------------------------------------------------------------------------ */
+  function renderWorkbench() {
+    const tabsEl = document.getElementById('wb-mode-tabs');
+    const stageHost = document.getElementById('wb-stage-host');
+    const readoutEl = document.getElementById('wb-readout');
+    const ctaEl = document.getElementById('wb-monitor-cta');
+    if (!tabsEl || !stageHost) return;
+
+    const modes = DATA.workbenchModes || [];
+    const mode = modes.find((m) => m.id === currentModeId) || modes[0];
+    if (!mode) return;
+
+    tabsEl.innerHTML = modes
+      .map(
+        (m) => `
+        <button type="button" class="wb-mode-tab ${m.id === mode.id ? 'is-active' : ''}" data-mode="${m.id}">
+          ${currentLang === 'zh' ? m.tabZh : m.tabEn}
+        </button>`
+      )
+      .join('');
+
+    tabsEl.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentModeId = btn.getAttribute('data-mode');
+        renderWorkbench();
+      });
+    });
+
+    if (mode.type === 'compare') {
+      stageHost.innerHTML = `
+        <div class="wb-stage" id="wb-compare-stage" style="--split: ${splitPct}%;">
+          <img class="wb-stage-img is-pixelated" src="${mode.rightSrc}" alt="208p Pixelated Real-Time Render" decoding="async" fetchpriority="high">
+          <div class="wb-compare-overlay">
+            <img class="wb-stage-img" src="${mode.leftSrc}" alt="Native 3D HD Render" decoding="async" fetchpriority="high">
+          </div>
+          <div class="wb-compare-line" aria-hidden="true"></div>
+          <div class="wb-compare-handle" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M6.5 4.5 L2.5 9 L6.5 13.5 M11.5 4.5 L15.5 9 L11.5 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+            </svg>
+          </div>
+          <input type="range" min="4" max="96" value="${splitPct}" class="wb-compare-range" id="wb-split-range" aria-label="${currentLang === 'zh' ? '拖拽对比原生 3D 与 208p 实时像素化渲染' : 'Drag to compare Native 3D HD and 208p pixelated render'}">
+          <span class="wb-stage-tag wb-stage-tag--left">${mode.leftLabel}</span>
+          <span class="wb-stage-tag wb-stage-tag--right">${mode.rightLabel}</span>
+          <button type="button" class="wb-zoom-btn" id="wb-zoom-trigger">[+] ${t('zoomBtn')}</button>
+        </div>
+      `;
+
+      const range = document.getElementById('wb-split-range');
+      const stage = document.getElementById('wb-compare-stage');
+      if (range && stage) {
+        range.addEventListener('input', (e) => {
+          splitPct = Number(e.target.value);
+          stage.style.setProperty('--split', `${splitPct}%`);
+        });
+      }
+    } else {
+      const badgeText = currentLang === 'zh' ? mode.badgeZh : mode.badgeEn;
+      stageHost.innerHTML = `
+        <div class="wb-stage">
+          <img class="wb-stage-img ${mode.pixelated ? 'is-pixelated' : ''}" src="${mode.src}" alt="${badgeText}" decoding="async">
+          <span class="wb-stage-tag wb-stage-tag--left">${badgeText}</span>
+          <button type="button" class="wb-zoom-btn" id="wb-zoom-trigger">[+] ${t('zoomBtn')}</button>
+        </div>
+      `;
     }
 
-    pathEl.setAttribute('d', d);
+    const zoomBtn = document.getElementById('wb-zoom-trigger');
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const src = mode.type === 'compare' ? mode.zoomSrc : mode.src;
+        const pix = mode.type === 'compare' ? mode.zoomPixelated : Boolean(mode.pixelated);
+        const title = currentLang === 'zh' ? mode.tabZh : mode.tabEn;
+        openLightbox(src, title, pix);
+      });
+    }
+
+    if (readoutEl) {
+      readoutEl.innerHTML = currentLang === 'zh' ? mode.readoutZh : mode.readoutEn;
+    }
+    if (ctaEl) {
+      ctaEl.href = mode.url;
+      ctaEl.textContent = t('monitorCta');
+    }
   }
 
   /* ------------------------------------------------------------------------
-     Medieval Canonical Hour Watch
+     Inspector: Stack Chips + Interactive city-game Palette Swatches + Topics
      ------------------------------------------------------------------------ */
-  function renderCanonicalHour() {
-    const el = document.getElementById('canonical-hour');
-    if (!el) return;
-    const h = new Date().getHours();
+  function renderInspectorExtras() {
+    const stackEl = document.getElementById('stack-chips');
+    if (stackEl && DATA.profile && DATA.profile.stack) {
+      stackEl.innerHTML = DATA.profile.stack.map((s) => `<span class="stack-chip">${s}</span>`).join('');
+    }
 
-    const hours = [
-      { from: 0, to: 3, latin: 'MATINS', zh: '子夜守望', en: 'Midnight Vigil' },
-      { from: 3, to: 6, latin: 'LAUDS', zh: '破晓晨祷', en: 'Before Dawn' },
-      { from: 6, to: 9, latin: 'PRIME', zh: '辰刻披甲', en: 'First Hour' },
-      { from: 9, to: 12, latin: 'TERCE', zh: '巳刻巡城', en: 'Third Hour' },
-      { from: 12, to: 15, latin: 'SEXT', zh: '午刻执剑', en: 'High Noon' },
-      { from: 15, to: 18, latin: 'NONE', zh: '申刻望远', en: 'Ninth Hour' },
-      { from: 18, to: 21, latin: 'VESPERS', zh: '暮祷燃灯', en: 'Evening Watch' },
-      { from: 21, to: 24, latin: 'COMPLINE', zh: '宵禁孤守', en: 'Night Watch' },
-    ];
+    const palEl = document.getElementById('palette-strip');
+    if (palEl && DATA.palette) {
+      palEl.innerHTML = DATA.palette
+        .map((sw) => {
+          const name = currentLang === 'zh' ? sw.zh : sw.en;
+          return `<button type="button" class="palette-swatch" style="background:${sw.hex}" data-hex="${sw.hex}" data-name="${name}" title="${name} · ${sw.hex}" aria-label="${name} ${sw.hex}"></button>`;
+        })
+        .join('');
 
-    const slot = hours.find((s) => h >= s.from && h < s.to) || hours[0];
-    el.textContent =
-      currentLang === 'zh'
-        ? `${slot.latin} · ${slot.zh}`
-        : `${slot.latin} · ${slot.en}`;
+      palEl.querySelectorAll('.palette-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hex = btn.getAttribute('data-hex');
+          const name = btn.getAttribute('data-name');
+          copyText(hex, `${t('toastCopiedHex')}${hex} (${name})`);
+        });
+      });
+    }
   }
 
-  /* ------------------------------------------------------------------------
-     Bilingual Copy & Chronicles (Article List) Rendering
-     ------------------------------------------------------------------------ */
-  function renderChronicles() {
-    const list = document.getElementById('chronicle-list');
-    if (!list) return;
-    const articles = Array.isArray(DATA.articles) ? DATA.articles : [];
-    const dict = DATA.i18n[currentLang];
+  function renderTopicsAndFeed() {
+    const topicListEl = document.getElementById('topic-list');
+    const topicRatioEl = document.getElementById('topic-ratio');
+    const feedEl = document.getElementById('devlog-list');
+    const feedCountEl = document.getElementById('feed-count');
+    if (!topicListEl || !feedEl) return;
 
-    list.innerHTML = articles
-      .map((item, idx) => {
-        const numeral = toRoman(idx + 1);
-        const title = currentLang === 'en' && item.titleEn ? item.titleEn : item.title;
-        const summary = currentLang === 'en' && item.summaryEn ? item.summaryEn : item.summary;
-        const tag = currentLang === 'en' && item.tagEn ? item.tagEn : item.tag;
-        const readTime = currentLang === 'en' && item.readTimeEn ? item.readTimeEn : item.readTime;
-        const isExternal = /^https?:\/\//i.test(item.url || '');
-        const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+    const articles = DATA.articles || [];
+    const counts = new Map();
+    articles.forEach((a) => {
+      const label = currentLang === 'zh' ? a.tag : a.tagEn || a.tag;
+      counts.set(label, (counts.get(label) || 0) + 1);
+    });
+
+    // Reset filter if language switched and activeTopic no longer exists
+    if (activeTopic !== 'ALL' && !counts.has(activeTopic)) {
+      activeTopic = 'ALL';
+    }
+
+    const filtered =
+      activeTopic === 'ALL'
+        ? articles
+        : articles.filter((a) => (currentLang === 'zh' ? a.tag : a.tagEn || a.tag) === activeTopic);
+
+    topicListEl.innerHTML = [
+      `<button type="button" class="topic-btn ${activeTopic === 'ALL' ? 'is-active' : ''}" data-topic="ALL">
+        <span>${t('allTopics')}</span><span class="topic-count">${articles.length}</span>
+      </button>`,
+      ...Array.from(counts.entries()).map(
+        ([label, count]) => `
+        <button type="button" class="topic-btn ${activeTopic === label ? 'is-active' : ''}" data-topic="${label}">
+          <span>${label}</span><span class="topic-count">${count}</span>
+        </button>`
+      ),
+    ].join('');
+
+    topicListEl.querySelectorAll('[data-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTopic = btn.getAttribute('data-topic');
+        renderTopicsAndFeed();
+      });
+    });
+
+    if (topicRatioEl) topicRatioEl.textContent = `${filtered.length}/${articles.length}`;
+    if (feedCountEl) {
+      feedCountEl.textContent =
+        currentLang === 'zh'
+          ? `共 ${filtered.length} ${t('feedCountSuffix')}`
+          : `${filtered.length} ${t('feedCountSuffix')}`;
+    }
+
+    const total = articles.length;
+    feedEl.innerHTML = filtered
+      .map((art) => {
+        const origIdx = articles.indexOf(art);
+        const logNum = String(total - origIdx).padStart(2, '0');
+        const title = currentLang === 'zh' ? art.title : art.titleEn || art.title;
+        const summary = currentLang === 'zh' ? art.summary : art.summaryEn || art.summary;
+        const tag = currentLang === 'zh' ? art.tag : art.tagEn || art.tag;
+        const readTime = currentLang === 'zh' ? art.readTime : art.readTimeEn || art.readTime;
+        const codeLabel = art.code || 'ENGINEERING NOTE';
+
+        let mediaHtml = '';
+        if (art.thumb) {
+          mediaHtml = `
+            <div class="devlog-media">
+              <img src="${art.thumb}" alt="" class="${art.pixelated ? 'is-pixelated' : ''}" loading="lazy" decoding="async">
+            </div>`;
+        } else if (art.schematic) {
+          mediaHtml = `
+            <div class="devlog-media">
+              <div class="devlog-schematic">
+                ${renderSchematicSvg(art.schematic)}
+                <span>${codeLabel}</span>
+              </div>
+            </div>`;
+        }
 
         return `
-        <li class="chronicle-entry reveal is-visible">
-          <a class="chronicle-link" href="${escapeHtml(item.url || '#')}"${extAttrs}>
-            <div class="oath-numeral" aria-hidden="true"><span>${numeral}</span></div>
-            <div class="chronicle-body">
-              <div class="chronicle-meta">
-                ${tag ? `<span class="chronicle-tag">${escapeHtml(tag)}</span>` : ''}
-                ${item.date ? `<span class="chronicle-date">${escapeHtml(item.date)}</span>` : ''}
-                ${readTime ? `<span class="chronicle-time">${escapeHtml(readTime)}</span>` : ''}
-                <span class="oath-rule" aria-hidden="true"></span>
+          <li>
+            <a class="devlog-card ${mediaHtml ? 'devlog-card--media' : ''}" href="${art.url}">
+              ${mediaHtml}
+              <div class="devlog-body">
+                <div>
+                  <div class="devlog-meta">
+                    <span class="devlog-num">LOG #${logNum}</span>
+                    <span class="px-badge">${tag}</span>
+                    <time datetime="${art.date.replace(/\./g, '-')}">${art.date}</time>
+                    <span>· ${readTime}</span>
+                  </div>
+                  <h3 class="devlog-title">${title}</h3>
+                  <p class="devlog-summary">${summary}</p>
+                </div>
+                <div class="devlog-foot">
+                  <span>${codeLabel}</span>
+                  <span class="devlog-cta">${t('readMore')}</span>
+                </div>
               </div>
-              <h3 class="chronicle-title">${escapeHtml(title || '')}</h3>
-              ${summary ? `<p class="chronicle-summary">${escapeHtml(summary)}</p>` : ''}
-              <span class="chronicle-cta">${escapeHtml(dict.readMore)} <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
-        </li>`;
+            </a>
+          </li>`;
       })
       .join('');
   }
 
-  function renderMaxim(animate) {
-    const quoteWrap = document.getElementById('maxim-quote');
-    const latinEl = document.getElementById('maxim-latin');
-    const transEl = document.getElementById('maxim-translation');
-    const counterEl = document.getElementById('maxim-counter');
-    if (!quoteWrap || !latinEl || !transEl || !counterEl) return;
-
-    const item = DATA.maxims[currentMaximIndex];
-    const totalRoman = ROMAN_NUMERALS[DATA.maxims.length - 1] || String(DATA.maxims.length);
-    const curRoman = ROMAN_NUMERALS[currentMaximIndex] || String(currentMaximIndex + 1);
-
-    const applyText = () => {
-      latinEl.textContent = item.latin;
-      transEl.textContent = currentLang === 'zh' ? item.zh : item.en;
-      counterEl.textContent = `${curRoman} / ${totalRoman}`;
-    };
-
-    if (!animate) {
-      applyText();
-      return;
+  function renderSchematicSvg(kind) {
+    if (kind === 'jet') {
+      return `<svg viewBox="0 0 144 54" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="4" y="14" width="34" height="26"/><rect x="55" y="14" width="34" height="26"/><rect x="106" y="14" width="34" height="26"/>
+        <path d="M38 27 H55 M89 27 H106" stroke-dasharray="3 3"/>
+        <rect x="17" y="23" width="8" height="8" fill="var(--rust)" stroke="none"/>
+        <path d="M66 27 L78 21 V33 Z" fill="currentColor" stroke="none"/>
+        <path d="M114 27 H132" stroke="var(--rust)" stroke-width="2"/>
+      </svg>`;
     }
-
-    quoteWrap.classList.add('is-switching');
-    window.setTimeout(() => {
-      applyText();
-      quoteWrap.classList.remove('is-switching');
-    }, 240);
-  }
-
-  function applyLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem('lk_lang', lang);
-
-    const dict = DATA.i18n[lang];
-    document.documentElement.setAttribute('data-lang', lang);
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    document.title = dict.pageTitle;
-
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-      const key = el.getAttribute('data-i18n');
-      if (dict[key]) el.textContent = dict[key];
-    });
-
-    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-      const key = el.getAttribute('data-i18n-aria');
-      if (dict[key]) el.setAttribute('aria-label', dict[key]);
-    });
-
-    const langLabel = document.getElementById('lang-label');
-    if (langLabel) langLabel.textContent = lang === 'zh' ? 'EN' : '中';
-
-    updateVigilLabel();
-    renderChronicles();
-    renderMaxim(false);
-    renderMoonDial();
-    renderCanonicalHour();
-    renderOptionalArchives();
+    if (kind === 'hud') {
+      return `<svg viewBox="0 0 144 54" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="72" cy="27" r="17" stroke-dasharray="4 3"/>
+        <rect x="68" y="23" width="8" height="8" stroke="var(--rust)"/>
+        <path d="M26 10 H16 V44 H26 M118 10 H128 V44 H118"/>
+        <path d="M44 27 H60 M84 27 H100"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 144 54" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <rect x="8" y="15" width="32" height="24"/>
+      <path d="M40 27 H62"/>
+      <polygon points="62,22 71,27 62,32" fill="var(--rust)" stroke="none"/>
+      <rect x="76" y="11" width="60" height="32"/>
+      <path d="M84 34 L94 20 L104 31 L116 17 L128 28" stroke="var(--pine)" stroke-width="2"/>
+    </svg>`;
   }
 
   /* ------------------------------------------------------------------------
-     Vigil Ambience Switcher (Hearth Vigil vs Moonlit Watch)
+     Optional Future Repositories Hook (hidden while repositories[] is empty)
      ------------------------------------------------------------------------ */
-  function updateVigilLabel() {
-    const label = document.getElementById('vigil-label');
-    const btn = document.getElementById('vigil-toggle');
-    const icon = document.getElementById('vigil-icon');
-    const dict = DATA.i18n[currentLang];
-
-    if (label) {
-      label.textContent = currentVigil === 'hearth' ? dict.vigilHearth : dict.vigilMoon;
-    }
-    if (btn) {
-      btn.setAttribute('aria-pressed', String(currentVigil === 'moon'));
-    }
-    if (icon) {
-      icon.innerHTML =
-        currentVigil === 'hearth'
-          ? '<svg viewBox="0 0 20 20" fill="none"><path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
-          : '<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.8 A6.4 6.4 0 1 1 8.4 3.4 A5.2 5.2 0 1 0 13.8 12.8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
-    }
-  }
-
-  function applyVigil(mode, notify) {
-    currentVigil = mode;
-    localStorage.setItem('lk_vigil', mode);
-    document.documentElement.setAttribute('data-vigil', mode);
-    updateVigilLabel();
-
-    if (window.LoneyAtmosphere) {
-      window.LoneyAtmosphere.setMode(mode);
-    }
-
-    if (notify) {
-      const dict = DATA.i18n[currentLang];
-      showToast(mode === 'hearth' ? dict.toastModeHearth : dict.toastModeMoon);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Optional Future Archives (Strictly Hidden While Arrays Are Empty)
-     ------------------------------------------------------------------------ */
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function renderOptionalArchives() {
-    const container = document.getElementById('optional-archives');
+  function renderRepositories() {
+    const repos = DATA.repositories || [];
+    const sec = document.getElementById('repos-section');
     const navSlot = document.getElementById('optional-nav-links');
-    if (!container || !navSlot) return;
+    const grid = document.getElementById('repos-grid');
+    if (!sec || !grid) return;
 
-    const repos = Array.isArray(DATA.repositories) ? DATA.repositories : [];
-
-    // Do NOT render repository section while repositories[] is empty
-    if (repos.length === 0) {
-      container.innerHTML = '';
-      container.hidden = true;
-      navSlot.innerHTML = '';
-      navSlot.hidden = true;
+    if (!repos.length) {
+      sec.hidden = true;
+      if (navSlot) {
+        navSlot.hidden = true;
+        navSlot.innerHTML = '';
+      }
       return;
     }
 
-    const dict = DATA.i18n[currentLang];
-    navSlot.innerHTML = `<a href="#armory-repos">${escapeHtml(dict.navRepos)}</a>`;
-    navSlot.hidden = false;
-
-    container.innerHTML = `
-      <section class="section" id="armory-repos" aria-labelledby="armory-repos-heading">
-        <div class="container">
-          <header class="section-header section-header--center">
-            <p class="section-kicker">${escapeHtml(dict.reposKicker)}</p>
-            <h2 class="section-title" id="armory-repos-heading">${escapeHtml(dict.reposTitle)}</h2>
-          </header>
-          <div class="archive-grid">
-            ${repos
-              .map(
-                (r) => `
-                <a class="archive-card" href="${escapeHtml(r.url || '#')}" target="_blank" rel="noopener noreferrer">
-                  <span class="archive-meta">${escapeHtml(r.craft || 'FORGED')}</span>
-                  <h3 class="archive-title">${escapeHtml(r.name || '')}</h3>
-                  ${r.description ? `<p class="archive-desc">${escapeHtml(r.description)}</p>` : ''}
-                </a>`
-              )
-              .join('')}
+    sec.hidden = false;
+    if (navSlot) {
+      navSlot.hidden = false;
+      navSlot.innerHTML = `<a class="header-nav-link" href="#repos-section">${t('navRepos')}</a>`;
+    }
+    grid.innerHTML = repos
+      .map(
+        (r) => `
+        <a class="repo-card" href="${r.url}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <h3 class="repo-name">${r.name}</h3>
+            <p class="repo-desc">${r.description || ''}</p>
           </div>
-        </div>
-      </section>
-    `;
-    container.hidden = false;
+          <div class="devlog-foot">
+            <span class="px-badge">${r.craft || 'Code'}</span>
+            <span class="devlog-cta">GitHub ↗</span>
+          </div>
+        </a>`
+      )
+      .join('');
   }
 
   /* ------------------------------------------------------------------------
-     Toast Notification
+     Full-Screen Pixel Lightbox
      ------------------------------------------------------------------------ */
-  function showToast(message) {
-    const toast = document.getElementById('parchment-toast');
-    if (!toast) return;
-    toast.textContent = message;
-    toast.hidden = false;
-    requestAnimationFrame(() => toast.classList.add('is-open'));
+  function openLightbox(src, title, pixelated) {
+    if (!lightboxEl || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = title || '';
+    lightboxImg.classList.toggle('is-pixelated', Boolean(pixelated));
+    if (lightboxTitle) lightboxTitle.textContent = title || src;
+    if (lightboxPixelBtn) {
+      lightboxPixelBtn.textContent = pixelated ? 'FILTER: NEAREST (1:1)' : 'FILTER: SMOOTH';
+    }
+    lightboxEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
 
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => {
-      toast.classList.remove('is-open');
-      window.setTimeout(() => {
-        toast.hidden = true;
-      }, 360);
-    }, 2600);
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    lightboxEl.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (lightboxPixelBtn && lightboxImg) {
+    lightboxPixelBtn.addEventListener('click', () => {
+      const next = !lightboxImg.classList.contains('is-pixelated');
+      lightboxImg.classList.toggle('is-pixelated', next);
+      lightboxPixelBtn.textContent = next ? 'FILTER: NEAREST (1:1)' : 'FILTER: SMOOTH';
+    });
+  }
+  if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+  if (lightboxEl) {
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightboxEl && !lightboxEl.hidden) closeLightbox();
+  });
+
+  /* ------------------------------------------------------------------------
+     Bind Controls & Personal Knight Sprite Micro-Interaction
+     ------------------------------------------------------------------------ */
+  const themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  const langBtn = document.getElementById('lang-toggle');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('lk_lang', currentLang);
+      applyI18n();
+      renderWorkbench();
+      renderInspectorExtras();
+      renderTopicsAndFeed();
+      renderRepositories();
+    });
+  }
+
+  document.querySelectorAll('[data-copy-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      copyText(DATA.profile.handle || 'LoneyKnight', t('toastCopiedId'));
+    });
+  });
+
+  const knightBtn = document.getElementById('knight-sprite-btn');
+  if (knightBtn) {
+    knightBtn.addEventListener('click', () => {
+      const list = (DATA.devQuips && DATA.devQuips[currentLang]) || [];
+      const line = list[quipIdx % list.length] || '// LoneyKnight · 60 FPS';
+      quipIdx += 1;
+      knightBtn.classList.add('is-glint');
+      setTimeout(() => knightBtn.classList.remove('is-glint'), 220);
+      showToast(line);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     Event Bindings & Scroll Reveals
+     Init
      ------------------------------------------------------------------------ */
-  function initInteractions() {
-    // Header scroll polish
-    const header = document.getElementById('site-header');
-    const syncHeader = () => {
-      if (!header) return;
-      header.classList.toggle('is-scrolled', window.scrollY > 36);
-    };
-    window.addEventListener('scroll', syncHeader, { passive: true });
-    syncHeader();
-
-    // Language switch
-    const langBtn = document.getElementById('lang-toggle');
-    if (langBtn) {
-      langBtn.addEventListener('click', () => {
-        applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
-      });
-    }
-
-    // Vigil atmosphere switch
-    const vigilBtn = document.getElementById('vigil-toggle');
-    if (vigilBtn) {
-      vigilBtn.addEventListener('click', () => {
-        applyVigil(currentVigil === 'hearth' ? 'moon' : 'hearth', true);
-      });
-    }
-
-    // Interactive Royal Crimson Wax Seal
-    const sealBtn = document.getElementById('wax-seal-btn');
-    if (sealBtn) {
-      sealBtn.addEventListener('click', () => {
-        sealBtn.classList.add('is-stamped');
-        window.setTimeout(() => sealBtn.classList.remove('is-stamped'), 220);
-
-        const rect = sealBtn.getBoundingClientRect();
-        if (window.LoneyAtmosphere) {
-          window.LoneyAtmosphere.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        }
-
-        currentMaximIndex = (currentMaximIndex + 1) % DATA.maxims.length;
-        renderMaxim(true);
-      });
-    }
-
-    // Copy handle button
-    const copyBtn = document.getElementById('copy-handle-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        const text = DATA.profile.handle;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          showToast(DATA.i18n[currentLang].toastCopied);
-        } catch (_err) {
-          showToast(DATA.i18n[currentLang].toastCopied);
-        }
-      });
-    }
-
-    // Scroll reveal choreography (with bottom-of-page safety reveal)
-    const revealEls = Array.from(document.querySelectorAll('.reveal'));
-    const revealRemainingNearBottom = () => {
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140) {
-        revealEls.forEach((el) => el.classList.add('is-visible'));
-      }
-    };
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.04, rootMargin: '0px 0px 40px 0px' }
-      );
-      revealEls.forEach((el) => io.observe(el));
-      window.addEventListener('scroll', revealRemainingNearBottom, { passive: true });
-      revealRemainingNearBottom();
-    } else {
-      revealEls.forEach((el) => el.classList.add('is-visible'));
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Boot
-     ------------------------------------------------------------------------ */
-  updateRomanYears();
-  applyVigil(currentVigil, false);
-  applyLanguage(currentLang);
-  initInteractions();
-
-  // Refresh canonical hour & moon dial gently every 5 minutes
-  window.setInterval(() => {
-    renderCanonicalHour();
-    renderMoonDial();
-  }, 300000);
+  applyTheme(currentTheme, false);
+  applyI18n();
+  renderWorkbench();
+  renderInspectorExtras();
+  renderTopicsAndFeed();
+  renderRepositories();
 })();

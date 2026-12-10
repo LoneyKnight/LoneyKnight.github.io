@@ -1,22 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="gold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f2dc9f"/>
-      <stop offset="50%" stop-color="#c9a45c"/>
-      <stop offset="100%" stop-color="#876632"/>
-    </linearGradient>
-    <linearGradient id="bg" x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#19151c"/>
-      <stop offset="100%" stop-color="#08070a"/>
-    </linearGradient>
-  </defs>
-  <!-- Gothic Heater Shield -->
-  <path d="M10 9 H54 V29 C54 45 43 54 32 59 C21 54 10 45 10 29 Z" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.6"/>
-  <path d="M14.5 13.5 H49.5 V29 C49.5 41.8 40.7 49.4 32 53.8 C23.3 49.4 14.5 41.8 14.5 29 Z" stroke="url(#gold)" stroke-opacity="0.4" stroke-width="1"/>
-  <!-- Vertical Greatsword -->
-  <path d="M32 16 L34.2 38 L32 48 L29.8 38 Z" fill="url(#gold)"/>
-  <path d="M23 27.5 H41" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
-  <circle cx="32" cy="19.5" r="2.2" fill="#f2dc9f"/>
-  <!-- Lone Star at Top -->
-  <path d="M32 11.5 L33.1 14.3 L36 15.2 L33.1 16.1 L32 18.8 L30.9 16.1 L28 15.2 L30.9 14.3 Z" fill="#f2dc9f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15" shape-rendering="crispEdges">
+  <!-- Fjord slate pixel backdrop -->
+  <rect width="15" height="15" fill="#131b22"/>
+  <rect x="0" y="0" width="15" height="1" fill="#36495a"/>
+  <rect x="0" y="14" width="15" height="1" fill="#36495a"/>
+  <rect x="0" y="0" width="1" height="15" fill="#36495a"/>
+  <rect x="14" y="0" width="1" height="15" fill="#36495a"/>
+  <!-- Shield contour (Nordic snow ivory) -->
+  <rect x="3" y="2" width="9" height="1" fill="#ebe4d4"/>
+  <rect x="2" y="3" width="1" height="6" fill="#ebe4d4"/>
+  <rect x="12" y="3" width="1" height="6" fill="#ebe4d4"/>
+  <rect x="3" y="9" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="11" y="9" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="4" y="10" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="10" y="10" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="5" y="11" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="9" y="11" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="6" y="12" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="8" y="12" width="1" height="1" fill="#ebe4d4"/>
+  <rect x="7" y="13" width="1" height="1" fill="#ebe4d4"/>
+  <!-- Inner fill -->
+  <rect x="3" y="3" width="9" height="6" fill="#1b2630"/>
+  <rect x="4" y="9" width="7" height="1" fill="#1b2630"/>
+  <rect x="5" y="10" width="5" height="1" fill="#1b2630"/>
+  <rect x="6" y="11" width="3" height="1" fill="#1b2630"/>
+  <rect x="7" y="12" width="1" height="1" fill="#1b2630"/>
+  <!-- Amber village rust corner notch -->
+  <rect x="4" y="4" width="2" height="2" fill="#d95d4a"/>
+  <!-- Minimalist gold pixel blade -->
+  <rect x="7" y="4" width="1" height="8" fill="#e0b45a"/>
+  <rect x="5" y="6" width="5" height="1" fill="#e0b45a"/>
 </svg>

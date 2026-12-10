@@ -1,76 +1,97 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-vigil="hearth" data-lang="zh">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070608">
-  <title>LoneyKnight · 个人主页</title>
-  <meta name="description" content="LoneyKnight — 暗黑中世纪骑士风格的个人主页与技术笔记居所。">
+  <meta name="theme-color" content="#131b22">
+  <title>LoneyKnight · 像素渲染与独立游戏工坊</title>
+  <meta name="description" content="LoneyKnight — 像素渲染、HD-2D、Godot 4 实时图形管线与独立游戏工程拆解笔记。">
 
-  <!-- Open Graph / Social Card -->
+  <!-- Open Graph / Social Card (Real Engine Capture — Zero AI Art) -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="LoneyKnight · 个人主页">
-  <meta property="og:description" content="在暗夜与炉火之间，记录技术拆解、造物心得与随想。">
-  <meta property="og:image" content="https://loneyknight.github.io/assets/og-cover.jpg">
+  <meta property="og:title" content="LoneyKnight · 像素渲染与独立游戏工坊">
+  <meta property="og:description" content="记录 Godot 4 实时 3D 转像素管线、HD-2D 视觉演进与图形工程拆解。">
+  <meta property="og:image" content="https://loneyknight.github.io/assets/city-game/overworld-final-1080p.webp">
   <meta property="og:url" content="https://loneyknight.github.io/">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 
-  <!-- Classical Gothic & Editorial Serif Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('lk_theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">跳至正文</a>
 
-  <!-- Live Atmospheric Canvas: Embers / Moonlit Ash -->
-  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
-
-  <!-- Subtle Cursor Candlelight Aura & Fine Vellum Grain -->
-  <div class="candle-aura" aria-hidden="true"></div>
-  <div class="vellum-grain" aria-hidden="true"></div>
-
-  <!-- Floating Gothic Top Navigation -->
-  <header class="site-header" id="site-header">
-    <div class="header-inner">
-      <a href="#top" class="brand-mark" aria-label="LoneyKnight Home">
-        <svg class="brand-sigil" viewBox="0 0 36 42" fill="none" aria-hidden="true">
-          <path d="M5 4 H31 V19 C31 29 24.5 35 18 38.5 C11.5 35 5 29 5 19 Z" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M18 10 L19.4 24.5 L18 31.5 L16.6 24.5 Z" fill="currentColor"/>
-          <path d="M12.5 17.5 H23.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M18 6.8 L18.7 8.8 L20.7 9.5 L18.7 10.2 L18 12.2 L17.3 10.2 L15.3 9.5 L17.3 8.8 Z" fill="currentColor"/>
+  <!-- Top Workbench Coordinate Ruler -->
+  <div class="wb-ruler" aria-hidden="true">
+    <div class="wrap wb-ruler-inner">
+      <div class="wb-ruler-group">
+        <span><span class="wb-led"></span>PIXEL WORKBENCH · 1:1 NEAREST</span>
+        <svg class="wb-star-px" viewBox="0 0 7 7" shape-rendering="crispEdges">
+          <rect x="3" y="0" width="1" height="7" fill="currentColor"/>
+          <rect x="0" y="3" width="7" height="1" fill="currentColor"/>
+          <rect x="2" y="2" width="3" height="3" fill="currentColor"/>
         </svg>
-        <span class="brand-name">LONEYKNIGHT</span>
+        <span>PALETTE: CITY-GAME NORDIC GOUACHE</span>
+      </div>
+      <span>GODOT 4.7.2 · BAYER 4×4 · 60FPS</span>
+    </div>
+  </div>
+
+  <!-- Sticky Pixel Craft Header -->
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand-mark" aria-label="LoneyKnight 首页">
+        <svg class="brand-crest" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="2" width="9" height="1" fill="var(--ink)"/>
+          <rect x="2" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="12" y="3" width="1" height="6" fill="var(--ink)"/>
+          <rect x="3" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="11" y="9" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="10" y="10" width="1" height="1" fill="var(--ink)"/>
+          <rect x="5" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="9" y="11" width="1" height="1" fill="var(--ink)"/>
+          <rect x="6" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="8" y="12" width="1" height="1" fill="var(--ink)"/>
+          <rect x="7" y="13" width="1" height="1" fill="var(--ink)"/>
+          <rect x="4" y="4" width="2" height="2" fill="var(--rust)"/>
+          <rect x="7" y="4" width="1" height="8" fill="var(--gold)"/>
+          <rect x="5" y="6" width="5" height="1" fill="var(--gold)"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">LONEYKNIGHT</span>
+          <span class="brand-sub" data-i18n="brandSub">像素渲染与独立游戏工坊</span>
+        </span>
       </a>
 
-      <nav class="header-actions" aria-label="Primary controls">
-        <a class="header-nav-link" href="#chronicles" data-i18n="navArticles">文章</a>
-        <!-- Optional Repository Nav Link: stays hidden while repositories[] is empty -->
+      <nav class="header-actions" aria-label="主导航">
+        <a class="header-nav-link" href="#devlogs" data-i18n="navDevlogs">工程日志</a>
         <div class="optional-nav-links" id="optional-nav-links" hidden></div>
 
-        <button type="button" class="pill-btn" id="vigil-toggle" aria-pressed="false" data-i18n-aria="vigilToggleLabel">
-          <span class="pill-icon" id="vigil-icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="M10 2.2 C10.8 5.4 13.8 7.1 13.8 10.7 C13.8 13.2 12.1 15.2 10 15.2 C7.9 15.2 6.2 13.2 6.2 10.7 C6.2 8.7 7.3 7.3 8.3 5.9 C8.5 7.4 9.5 7.8 9.8 6.6 C10.1 5.3 9.6 3.8 10 2.2 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              <path d="M6.5 17.4 H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="pill-text" id="vigil-label" data-i18n="vigilHearth">炉火</span>
-        </button>
-
-        <button type="button" class="pill-btn pill-btn--compact" id="lang-toggle" data-i18n-aria="langToggleLabel">
+        <button type="button" class="px-btn" id="lang-toggle" aria-label="切换语言">
           <span id="lang-label">EN</span>
         </button>
 
-        <a class="pill-btn pill-btn--gold" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">
-          <svg class="pill-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/>
-          </svg>
-          <span class="pill-text" data-i18n="githubNav">GitHub</span>
+        <button type="button" class="px-btn" id="theme-toggle" aria-label="切换深浅色主题">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label" data-i18n="themeToLight">雪原浅色</span>
+        </button>
+
+        <a class="px-btn px-btn--rust" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">
+          <span>GitHub ↗</span>
         </a>
       </nav>
     </div>
@@ -78,444 +99,299 @@
 
   <main id="main-content">
     <!-- ==========================================================
-         SECTION I : MONUMENTAL HERO SANCTUARY
+         SECTION I : INTERACTIVE SHADER & ENGINE WORKBENCH MONITOR
          ========================================================== -->
-    <section class="hero" id="top" aria-label="LoneyKnight Sanctuary">
-      <!-- Architectural Gothic Frame Border -->
-      <div class="hero-frame" aria-hidden="true">
-        <svg class="frame-corner frame-corner--tl" viewBox="0 0 48 48" fill="none">
-          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
-          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
-          <circle cx="8" cy="8" r="2" fill="currentColor"/>
-        </svg>
-        <svg class="frame-corner frame-corner--tr" viewBox="0 0 48 48" fill="none">
-          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
-          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
-          <circle cx="8" cy="8" r="2" fill="currentColor"/>
-        </svg>
-        <svg class="frame-corner frame-corner--bl" viewBox="0 0 48 48" fill="none">
-          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
-          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
-          <circle cx="8" cy="8" r="2" fill="currentColor"/>
-        </svg>
-        <svg class="frame-corner frame-corner--br" viewBox="0 0 48 48" fill="none">
-          <path d="M2 46 V14 C2 7.4 7.4 2 14 2 H46" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 38 V16 C8 11.6 11.6 8 16 8 H38" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
-          <path d="M14 14 L18.5 14 L14 18.5 Z" fill="currentColor" fill-opacity="0.7"/>
-          <circle cx="8" cy="8" r="2" fill="currentColor"/>
-        </svg>
-      </div>
-
-      <!-- Full-bleed Painted Gothic Knight Backdrop -->
-      <div class="hero-backdrop" aria-hidden="true">
-        <img
-          src="./assets/hero-knight.webp"
-          alt=""
-          class="hero-art"
-          width="1536"
-          height="1024"
-          decoding="async"
-          fetchpriority="high"
-        >
-        <div class="hero-vignette"></div>
-        <div class="hero-scrim"></div>
-      </div>
-
-      <!-- Subtle Top Epigraph Ribbon (clear of knight's silhouette) -->
-      <div class="hero-top-epigraph">
-        <span class="epigraph-line" aria-hidden="true"></span>
-        <p class="epigraph-text">
-          <span data-i18n="heroKickerPrefix">ANNO DOMINI</span>
-          <span class="epigraph-dot">·</span>
-          <span class="roman-year">MMXXVI</span>
-          <span class="epigraph-dot">·</span>
-          <span data-i18n="heroKickerSuffix">SOLUS IN VIGILIA</span>
-        </p>
-        <span class="epigraph-line" aria-hidden="true"></span>
-      </div>
-
-      <!-- Lower-Center Monumental Title Block (leaves lone knight, arch & moon clear above!) -->
-      <div class="hero-content">
-        <!-- Custom Hand-Crafted Heraldic Crest of House LoneyKnight -->
-        <div class="hero-crest" aria-hidden="true">
-          <svg class="crest-svg" viewBox="0 0 180 96" fill="none">
-            <defs>
-              <linearGradient id="crest-gold" x1="20" y1="8" x2="160" y2="88" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f6e3ad"/>
-                <stop offset="48%" stop-color="#c9a45c"/>
-                <stop offset="100%" stop-color="#8b6731"/>
-              </linearGradient>
-            </defs>
-            <!-- Left & Right Gothic Filigree Wings / Mantling -->
-            <path class="crest-draw" d="M64 46 C46 42 32 31 18 35 C28 45 36 50 56 52" stroke="url(#crest-gold)" stroke-width="1.2" stroke-linecap="round"/>
-            <path class="crest-draw" d="M62 56 C44 59 34 69 24 67 C34 62 43 58 60 61" stroke="url(#crest-gold)" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round"/>
-            <path class="crest-draw" d="M116 46 C134 42 148 31 162 35 C152 45 144 50 124 52" stroke="url(#crest-gold)" stroke-width="1.2" stroke-linecap="round"/>
-            <path class="crest-draw" d="M118 56 C136 59 146 69 156 67 C146 62 137 58 120 61" stroke="url(#crest-gold)" stroke-opacity="0.65" stroke-width="1" stroke-linecap="round"/>
-            <!-- Pointed Gothic Heater Shield -->
-            <path class="crest-draw" d="M66 16 H114 V46 C114 66 101 79 90 87 C79 79 66 66 66 46 Z" fill="#0c0a0e" fill-opacity="0.82" stroke="url(#crest-gold)" stroke-width="1.8"/>
-            <path d="M71 21 H109 V46 C109 62.5 98.5 73.5 90 80.5 C81.5 73.5 71 62.5 71 46 Z" stroke="url(#crest-gold)" stroke-opacity="0.38" stroke-width="0.9"/>
-            <!-- Crowned Apex Finial -->
-            <path class="crest-draw" d="M81 12 L85 7 L90 11 L95 7 L99 12" stroke="url(#crest-gold)" stroke-width="1.25" stroke-linejoin="round"/>
-            <!-- Eight-Pointed Solitary Star -->
-            <path d="M90 27 L92.1 36.2 L101 38.5 L92.1 40.8 L90 50 L87.9 40.8 L79 38.5 L87.9 36.2 Z" fill="url(#crest-gold)"/>
-            <path d="M84 32.5 L88.6 37.1 L84 44.5 L90 39.8 L96 44.5 L91.4 37.1 L96 32.5 L90 37.2 Z" fill="url(#crest-gold)" fill-opacity="0.65"/>
-            <!-- Slender Crescent Moon beneath the Star -->
-            <path d="M81.5 56.5 A9.2 9.2 0 1 0 98.5 56.5 A7.4 7.4 0 1 1 81.5 56.5 Z" fill="url(#crest-gold)"/>
-            <!-- Tiny Side Diamond Stars -->
-            <path d="M10 49 L12 51 L10 53 L8 51 Z" fill="#c9a45c" fill-opacity="0.7"/>
-            <path d="M170 49 L172 51 L170 53 L168 51 Z" fill="#c9a45c" fill-opacity="0.7"/>
-          </svg>
-        </div>
-
-        <p class="hero-epithet" data-i18n="heroEpithet">LONEYKNIGHT · 个人笔记与居所</p>
-
-        <h1 class="hero-title" aria-label="LoneyKnight">
-          <span class="hero-title-foil">LONEYKNIGHT</span>
-        </h1>
-
-        <!-- Engraved Greatsword Ornamental Rule -->
-        <div class="sword-divider" aria-hidden="true">
-          <svg viewBox="0 0 360 22" fill="none">
-            <line x1="0" y1="11" x2="132" y2="11" stroke="url(#div-l)" stroke-width="1"/>
-            <line x1="228" y1="11" x2="360" y2="11" stroke="url(#div-r)" stroke-width="1"/>
-            <!-- Central Horizontal Miniature Longsword -->
-            <path d="M140 11 L156 9.2 L156 12.8 Z" fill="#c9a45c" fill-opacity="0.75"/>
-            <path d="M220 11 L204 9.2 L204 12.8 Z" fill="#c9a45c" fill-opacity="0.75"/>
-            <path d="M180 2 L183 9 L190 11 L183 13 L180 20 L177 13 L170 11 L177 9 Z" fill="#ecd39c"/>
-            <circle cx="158" cy="11" r="1.8" fill="#c9a45c"/>
-            <circle cx="202" cy="11" r="1.8" fill="#c9a45c"/>
-            <defs>
-              <linearGradient id="div-l" x1="0" y1="11" x2="132" y2="11" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0"/>
-                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0.7"/>
-              </linearGradient>
-              <linearGradient id="div-r" x1="228" y1="11" x2="360" y2="11" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.7"/>
-                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-
-        <p class="hero-motto-latin">SOLUS SED INVICTUS</p>
-        <p class="hero-quote" data-i18n="heroQuote">在暗夜与炉火之间，记录技术拆解、造物心得与随想。</p>
-
-        <div class="hero-cta-row">
-          <a href="#chronicles" class="knight-btn knight-btn--primary">
-            <span class="knight-btn-inner" data-i18n="heroEnter">阅读文章</span>
-          </a>
-          <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--ghost">
-            <span class="knight-btn-inner" data-i18n="heroGithub">GitHub</span>
-          </a>
-        </div>
-
-        <a href="#chronicles" class="scroll-plumb" aria-label="Scroll to Articles">
-          <span class="scroll-plumb-text" data-i18n="scrollCue">文章列表</span>
-          <span class="scroll-plumb-shaft" aria-hidden="true"></span>
-          <svg class="scroll-plumb-tip" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <path d="M7 1 V12 M2.5 7.5 L7 12.5 L11.5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
-      </div>
-    </section>
-
-    <!-- ==========================================================
-         SECTION II : CHRONICLES — ARMORY FRONTISPIECE & ARTICLE LIST
-         ========================================================== -->
-    <section class="section section--codex" id="chronicles" aria-labelledby="chronicles-heading">
-      <div class="container">
-        <div class="codex-grid">
-          <!-- Left: Pointed Gothic Arch Shrine showcasing bespoke Armory Chiaroscuro Painting -->
-          <figure class="armory-shrine reveal">
-            <div class="ogive-crown" aria-hidden="true">
-              <svg viewBox="0 0 120 34" fill="none">
-                <path d="M60 2 L64 13 L75 17 L64 21 L60 32 L56 21 L45 17 L56 13 Z" fill="var(--gold-bright)"/>
-                <path d="M12 28 C30 28 42 22 51 17 M108 28 C90 28 78 22 69 17" stroke="var(--gold-primary)" stroke-opacity="0.65" stroke-width="1.1"/>
-                <circle cx="34" cy="24" r="1.8" fill="var(--gold-primary)"/>
-                <circle cx="86" cy="24" r="1.8" fill="var(--gold-primary)"/>
-              </svg>
+    <section class="workbench-section" id="top" aria-label="实机渲染监视台">
+      <div class="wrap">
+        <div class="wb-monitor">
+          <div class="wb-monitor-top">
+            <div class="wb-monitor-title">
+              <span class="px-badge px-badge--rust">LIVE DEMO</span>
+              <span data-i18n="monitorTitle">实机渲染监视台（支持滑块拖拽对比）</span>
             </div>
+            <div class="wb-mode-tabs" id="wb-mode-tabs" role="tablist" aria-label="实机场景切换"></div>
+          </div>
 
-            <div class="ogive-frame">
-              <img
-                src="./assets/knight-armory.webp"
-                alt="Fluted blackened-steel medieval armet helmet, star-and-crescent gothic heater shield, longsword hilt, and burning tallow candle"
-                class="armory-img"
-                width="1024"
-                height="1536"
-                loading="lazy"
-                decoding="async"
-              >
-              <div class="ogive-inner-border" aria-hidden="true"></div>
-              <div class="ogive-glow" aria-hidden="true"></div>
+          <div id="wb-stage-host">
+            <!-- Static fallback before JS hydration -->
+            <div class="wb-stage">
+              <img class="wb-stage-img is-pixelated" src="./assets/pixel-3d-arpg/pixel-208p.png" alt="Godot 4.7.2 208p 实时像素化渲染实机">
             </div>
+          </div>
 
-            <figcaption class="armory-plaque">
-              <span class="armory-plaque-title" data-i18n="armoryCaptionTitle">LONEYKNIGHT · ARMORY</span>
-              <span class="armory-plaque-sub" data-i18n="armoryCaptionSub">孤星与新月纹章</span>
-            </figcaption>
-          </figure>
-
-          <!-- Right: Data-Driven Article List (Chronicles) -->
-          <div class="codex-column">
-            <header class="section-header reveal">
-              <p class="section-kicker" data-i18n="chroniclesKicker">CHRONICLES</p>
-              <h2 class="section-title" id="chronicles-heading" data-i18n="chroniclesTitle">文章</h2>
-              <p class="section-lead" data-i18n="chroniclesLead">关于图形渲染、游戏机制与工程实践的拆解记录，不定期更新。</p>
-            </header>
-
-            <ol class="chronicle-list" id="chronicle-list">
-              <!-- Hydrated from js/site-data.js with static SEO/no-JS fallback -->
-              <li class="chronicle-entry reveal">
-                <a class="chronicle-link" href="./posts/godot4-3d-pixel-jet-pipeline.html">
-                  <div class="oath-numeral" aria-hidden="true"><span>I</span></div>
-                  <div class="chronicle-body">
-                    <div class="chronicle-meta">
-                      <span class="chronicle-tag">像素渲染</span>
-                      <span class="chronicle-date">2026.12.08</span>
-                      <span class="chronicle-time">7 分钟</span>
-                      <span class="oath-rule" aria-hidden="true"></span>
-                    </div>
-                    <h3 class="chronicle-title">Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界</h3>
-                    <p class="chronicle-summary">抛弃 MSAA / Mipmap 模糊去闪与 8 方向锁帧：逐帧拆解 640×360 亚像素相机对齐、纯 Nearest + 3 阶街机光照、只包金属机身的二值 1px 描边与马赫激波环尾焰，以及实战落地的 4 个真实边界。</p>
-                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
-                  </div>
-                </a>
-              </li>
-              <li class="chronicle-entry reveal">
-                <a class="chronicle-link" href="./posts/city-game-hd2d-overworld-workflow.html">
-                  <div class="oath-numeral" aria-hidden="true"><span>II</span></div>
-                  <div class="chronicle-body">
-                    <div class="chronicle-meta">
-                      <span class="chronicle-tag">游戏开发与渲染</span>
-                      <span class="chronicle-date">2026.12.08</span>
-                      <span class="chronicle-time">10 分钟</span>
-                      <span class="oath-rule" aria-hidden="true"></span>
-                    </div>
-                    <h3 class="chronicle-title">从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场：人机协同视觉演进实录</h3>
-                    <p class="chronicle-summary">完整记录 Godot 4.7.2 项目 city-game 的人机协同制作流：50v50 HD-2D 亲自作战/指挥双模式战场、IK 步态与骑兵冲锋修复，以及北欧水粉像素大世界 V1→V5.1 六轮演进。</p>
-                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
-                  </div>
-                </a>
-              </li>
-              <li class="chronicle-entry reveal">
-                <a class="chronicle-link" href="./posts/verse-project-hud-rendering.html">
-                  <div class="oath-numeral" aria-hidden="true"><span>III</span></div>
-                  <div class="chronicle-body">
-                    <div class="chronicle-meta">
-                      <span class="chronicle-tag">图形与渲染</span>
-                      <span class="chronicle-date">2026.12.08</span>
-                      <span class="chronicle-time">8 分钟</span>
-                      <span class="oath-rule" aria-hidden="true"></span>
-                    </div>
-                    <h3 class="chronicle-title">《Verse Project》物理化 HUD 与太空硬写实渲染拆解</h3>
-                    <p class="chronicle-summary">从一段 17 秒实机演示逐帧拆解：3D 组合玻璃平显的三层叠加渲染、准直投影与射线求交去视差数学、手持平板 AR 通道，以及“零假补光”下的 NASA 级太空光学摄影管线。</p>
-                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
-                  </div>
-                </a>
-              </li>
-              <li class="chronicle-entry reveal">
-                <a class="chronicle-link" href="./posts/maneki-vfx-architecture.html">
-                  <div class="oath-numeral" aria-hidden="true"><span>IV</span></div>
-                  <div class="chronicle-body">
-                    <div class="chronicle-meta">
-                      <span class="chronicle-tag">VFX 与工具链</span>
-                      <span class="chronicle-date">2026.12.07</span>
-                      <span class="chronicle-time">7 分钟</span>
-                      <span class="oath-rule" aria-hidden="true"></span>
-                    </div>
-                    <h3 class="chronicle-title">maneki-vfx 架构拆解：声明式 JSON→GLSL 特效与 AI 视觉闭环</h3>
-                    <p class="chronicle-summary">深度剖析面向 Godot 4 的开源特效系统 maneki-vfx：单一事实源的 JSON→GLSL 编译管线、零模拟纯时间函数粒子数学模型、接触表驱动的多模态 Agent 视觉自检闭环，以及生产级工程细节与边界。</p>
-                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
-                  </div>
-                </a>
-              </li>
-              <li class="chronicle-entry reveal">
-                <a class="chronicle-link" href="./posts/pixel-3d-arpg-godot-pipeline.html">
-                  <div class="oath-numeral" aria-hidden="true"><span>V</span></div>
-                  <div class="chronicle-body">
-                    <div class="chronicle-meta">
-                      <span class="chronicle-tag">图形与渲染</span>
-                      <span class="chronicle-date">2026.12.08</span>
-                      <span class="chronicle-time">7 分钟</span>
-                      <span class="oath-rule" aria-hidden="true"></span>
-                    </div>
-                    <h3 class="chronicle-title">实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现</h3>
-                    <p class="chronicle-summary">从 @Medivhus 的暗黑像素 ARPG 演示考证实时 3D 骨骼与像素化渲染管线，并在 Godot 4.7.2 中实机复现低分辨率 SubViewport、正交 Texel Snapping、Bayer 4×4 色阶抖动、3D 深度/法线描边与 Verlet 实时布料披风。</p>
-                    <span class="chronicle-cta">阅读全文 <span aria-hidden="true">→</span></span>
-                  </div>
-                </a>
-              </li>
-            </ol>
+          <div class="wb-monitor-foot">
+            <div class="wb-readout" id="wb-readout">
+              <strong>缓冲</strong> 370×208 vs 原生 HD · <strong>采样</strong> Nearest · <strong>引擎</strong> Godot 4.7.2
+            </div>
+            <a class="wb-monitor-cta" id="wb-monitor-cta" href="./posts/pixel-3d-arpg-godot-pipeline.html" data-i18n="monitorCta">阅读对应拆解 →</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==========================================================
-         SECTION III : THE WATCHTOWER & INTERACTIVE CRIMSON WAX SEAL
+         SECTION II : STICKY INSPECTOR + DATA-DRIVEN DEVLOG FEED
          ========================================================== -->
-    <section class="section section--sigillum" id="sigillum" aria-labelledby="sigillum-heading">
-      <div class="container">
-        <header class="section-header section-header--center reveal">
-          <p class="section-kicker" data-i18n="sigillumKicker">SIGILLUM ET HOROLOGIUM</p>
-          <h2 class="section-title" id="sigillum-heading" data-i18n="sigillumTitle">天象与火漆印记</h2>
+    <section class="workspace-section" id="devlogs" aria-labelledby="devlogs-heading">
+      <div class="wrap workspace-grid">
+        <!-- Left Sticky Inspector Column -->
+        <aside class="inspector-col" aria-label="站主档案与分类筛选">
+          <div class="px-box">
+            <div class="px-box-head">
+              <span data-i18n="inspectorAbout">INSPECTOR // 关于</span>
+              <span class="px-badge px-badge--pine">GODOT 4.7</span>
+            </div>
+            <div class="px-box-body">
+              <div class="dossier-id">
+                <!-- Handcrafted 16x16 Pixel Knight Avatar inspired by LoneyKnight's city-game hero -->
+                <button type="button" class="knight-sprite-btn" id="knight-sprite-btn" title="点一下试试 · LoneyKnight Sprite" aria-label="LoneyKnight 像素骑士徽标">
+                  <svg class="knight-sprite-svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <!-- Subtle 1px lone star -->
+                    <rect x="13" y="2" width="1" height="1" fill="var(--gold)"/>
+                    <!-- Flowing crimson-rust cloak (city-game hero palette) -->
+                    <rect x="4" y="6" width="2" height="2" fill="#d95d4a"/>
+                    <rect x="3" y="8" width="3" height="3" fill="#d95d4a"/>
+                    <rect x="2" y="11" width="4" height="2" fill="#d95d4a"/>
+                    <rect x="2" y="13" width="3" height="1" fill="#d95d4a"/>
+                    <rect x="4" y="9" width="1" height="3" fill="#963427"/>
+                    <rect x="3" y="12" width="1" height="2" fill="#963427"/>
+                    <!-- White hair & profile head -->
+                    <rect x="6" y="2" width="4" height="1" fill="#ebe4d4"/>
+                    <rect x="5" y="3" width="5" height="1" fill="#ebe4d4"/>
+                    <rect x="5" y="4" width="1" height="2" fill="#ebe4d4"/>
+                    <rect x="6" y="4" width="3" height="2" fill="#e2c6a6"/>
+                    <rect x="8" y="4" width="1" height="1" fill="#131b22"/>
+                    <!-- Steel armor & shoulder pauldron -->
+                    <rect x="6" y="6" width="2" height="1" fill="#a8b8c6"/>
+                    <rect x="8" y="6" width="2" height="1" fill="#465c70"/>
+                    <rect x="6" y="7" width="4" height="3" fill="#35485a"/>
+                    <rect x="7" y="7" width="1" height="2" fill="#6f879c"/>
+                    <!-- Gold belt -->
+                    <rect x="6" y="10" width="4" height="1" fill="#e0b45a"/>
+                    <!-- Boots -->
+                    <rect x="6" y="11" width="1" height="3" fill="#23303d"/>
+                    <rect x="9" y="11" width="1" height="3" fill="#23303d"/>
+                    <rect x="6" y="14" width="2" height="1" fill="#23303d"/>
+                    <rect x="9" y="14" width="2" height="1" fill="#23303d"/>
+                    <!-- Steel longsword -->
+                    <rect x="10" y="8" width="1" height="3" fill="#e0b45a"/>
+                    <rect x="11" y="9" width="1" height="1" fill="#e0b45a"/>
+                    <rect x="12" y="8" width="1" height="1" fill="#ebe4d4"/>
+                    <rect x="13" y="7" width="1" height="1" fill="#ebe4d4"/>
+                    <rect x="14" y="6" width="1" height="1" fill="#ffffff"/>
+                  </svg>
+                </button>
+                <div class="dossier-meta">
+                  <h1 class="dossier-handle">LoneyKnight</h1>
+                  <p class="dossier-tagline" data-i18n="tagline">图形渲染 · 独立游戏</p>
+                </div>
+              </div>
+
+              <p class="dossier-bio" data-i18n="bio">
+                独立游戏与实时图形折腾者。专注 Godot 4、3D 转像素渲染管线、HD-2D 视觉工作流与声明式 VFX 工具链，这里记录每一帧的拆解与实机复现。
+              </p>
+
+              <div class="stack-chips" id="stack-chips">
+                <span class="stack-chip">Godot 4.7</span>
+                <span class="stack-chip">3D→Pixel</span>
+                <span class="stack-chip">HD-2D</span>
+                <span class="stack-chip">GLSL</span>
+                <span class="stack-chip">VFX</span>
+              </div>
+
+              <!-- Interactive Palette Sampled from city-game Overworld -->
+              <div class="palette-block">
+                <div class="palette-label">
+                  <span data-i18n="paletteLabel">CITY-GAME 实机色板</span>
+                  <span data-i18n="paletteHint">点击复制</span>
+                </div>
+                <div class="palette-strip" id="palette-strip"></div>
+              </div>
+
+              <div class="dossier-actions">
+                <a class="px-btn" href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <button type="button" class="px-btn" data-copy-id data-i18n="copyId">复制 ID</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-box">
+            <div class="px-box-head">
+              <span data-i18n="inspectorFilter">FILTER // 主题分类</span>
+              <span id="topic-ratio">5/5</span>
+            </div>
+            <div class="topic-list" id="topic-list"></div>
+          </div>
+        </aside>
+
+        <!-- Right Devlog Feed Column -->
+        <div>
+          <header class="feed-header">
+            <h2 class="feed-title" id="devlogs-heading" data-i18n="feedTitle">DEVLOG &amp; 技术拆解</h2>
+            <span class="feed-count" id="feed-count">共 5 篇工程实录</span>
+          </header>
+
+          <ol class="devlog-list" id="devlog-list">
+            <!-- Hydrated from js/site-data.js with static SEO/no-JS fallback -->
+            <li>
+              <a class="devlog-card" href="./posts/godot4-3d-pixel-jet-pipeline.html">
+                <div class="devlog-body">
+                  <div>
+                    <div class="devlog-meta">
+                      <span class="devlog-num">LOG #05</span>
+                      <span class="px-badge">像素渲染</span>
+                      <time datetime="2026-12-08">2026.12.08</time>
+                      <span>· 7 分钟</span>
+                    </div>
+                    <h3 class="devlog-title">Godot 4 实时 3D 像素风战机渲染拆解：三个硬开关与工程边界</h3>
+                    <p class="devlog-summary">抛弃 MSAA / Mipmap 模糊去闪与 8 方向锁帧：逐帧拆解 640×360 亚像素相机对齐、纯 Nearest + 3 阶街机光照、只包金属机身的二值 1px 描边与马赫激波环尾焰。</p>
+                  </div>
+                  <div class="devlog-foot">
+                    <span>640×360 / 3-BAND CEL</span>
+                    <span class="devlog-cta">阅读全文 →</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a class="devlog-card devlog-card--media" href="./posts/city-game-hd2d-overworld-workflow.html">
+                <div class="devlog-media">
+                  <img src="./assets/city-game/overworld-final-1080p.webp" alt="" loading="lazy">
+                </div>
+                <div class="devlog-body">
+                  <div>
+                    <div class="devlog-meta">
+                      <span class="devlog-num">LOG #04</span>
+                      <span class="px-badge">游戏开发与渲染</span>
+                      <time datetime="2026-12-08">2026.12.08</time>
+                      <span>· 10 分钟</span>
+                    </div>
+                    <h3 class="devlog-title">从横版原型到 1080p 北欧水粉大世界与 50v50 HD-2D 战场：人机协同视觉演进实录</h3>
+                    <p class="devlog-summary">完整记录 Godot 4.7.2 项目 city-game 的人机协同制作流：50v50 HD-2D 亲自作战/指挥双模式战场、IK 步态与骑兵冲锋修复，以及北欧水粉像素大世界 V1→V5.1 六轮演进。</p>
+                  </div>
+                  <div class="devlog-foot">
+                    <span>CITY-GAME / HD-2D 1080P</span>
+                    <span class="devlog-cta">阅读全文 →</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a class="devlog-card" href="./posts/verse-project-hud-rendering.html">
+                <div class="devlog-body">
+                  <div>
+                    <div class="devlog-meta">
+                      <span class="devlog-num">LOG #03</span>
+                      <span class="px-badge">图形与渲染</span>
+                      <time datetime="2026-12-08">2026.12.08</time>
+                      <span>· 8 分钟</span>
+                    </div>
+                    <h3 class="devlog-title">《Verse Project》物理化 HUD 与太空硬写实渲染拆解</h3>
+                    <p class="devlog-summary">从一段 17 秒实机演示逐帧拆解：3D 组合玻璃平显的三层叠加渲染、准直投影与射线求交去视差数学、手持平板 AR 通道，以及“零假补光”下的 NASA 级太空光学摄影管线。</p>
+                  </div>
+                  <div class="devlog-foot">
+                    <span>HUD / RAY-PLANE MATH</span>
+                    <span class="devlog-cta">阅读全文 →</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a class="devlog-card" href="./posts/maneki-vfx-architecture.html">
+                <div class="devlog-body">
+                  <div>
+                    <div class="devlog-meta">
+                      <span class="devlog-num">LOG #02</span>
+                      <span class="px-badge">VFX 与工具链</span>
+                      <time datetime="2026-12-07">2026.12.07</time>
+                      <span>· 7 分钟</span>
+                    </div>
+                    <h3 class="devlog-title">maneki-vfx 架构拆解：声明式 JSON→GLSL 特效与 AI 视觉闭环</h3>
+                    <p class="devlog-summary">深度剖析面向 Godot 4 的开源特效系统 maneki-vfx：单一事实源的 JSON→GLSL 编译管线、零模拟纯时间函数粒子数学模型、接触表驱动的多模态 Agent 视觉自检闭环。</p>
+                  </div>
+                  <div class="devlog-foot">
+                    <span>JSON → GLSL COMPILER</span>
+                    <span class="devlog-cta">阅读全文 →</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a class="devlog-card devlog-card--media" href="./posts/pixel-3d-arpg-godot-pipeline.html">
+                <div class="devlog-media">
+                  <img src="./assets/pixel-3d-arpg/pixel-208p.png" alt="" class="is-pixelated" loading="lazy">
+                </div>
+                <div class="devlog-body">
+                  <div>
+                    <div class="devlog-meta">
+                      <span class="devlog-num">LOG #01</span>
+                      <span class="px-badge">图形与渲染</span>
+                      <time datetime="2026-12-08">2026.12.08</time>
+                      <span>· 7 分钟</span>
+                    </div>
+                    <h3 class="devlog-title">实时 3D 转像素 ARPG 渲染拆解与 Godot 4.7 实机复现</h3>
+                    <p class="devlog-summary">从 @Medivhus 的暗黑像素 ARPG 演示考证实时 3D 骨骼与像素化渲染管线，并在 Godot 4.7.2 中实机复现低分辨率 SubViewport、正交 Texel Snapping、Bayer 4×4 色阶抖动与 Verlet 布料。</p>
+                  </div>
+                  <div class="devlog-foot">
+                    <span>370×208 / BAYER 4×4</span>
+                    <span class="devlog-cta">阅读全文 →</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional Future Repositories Container (STRICTLY hidden while repositories[] is empty) -->
+    <section class="repos-section" id="repos-section" hidden aria-labelledby="repos-heading">
+      <div class="wrap">
+        <header class="feed-header">
+          <h2 class="feed-title" id="repos-heading" data-i18n="reposTitle">OPEN SOURCE // 开源与实验仓库</h2>
         </header>
-
-        <div class="charter-tablet reveal">
-          <!-- Four Decorative Brass Corner Rivets -->
-          <span class="rivet rivet--tl" aria-hidden="true"></span>
-          <span class="rivet rivet--tr" aria-hidden="true"></span>
-          <span class="rivet rivet--bl" aria-hidden="true"></span>
-          <span class="rivet rivet--br" aria-hidden="true"></span>
-
-          <!-- Astronomical Watchtower Strip -->
-          <div class="watch-strip" aria-label="Live medieval astronomical watch">
-            <div class="watch-cell">
-              <div class="moon-dial" id="moon-dial" aria-hidden="true">
-                <svg viewBox="0 0 44 44" fill="none">
-                  <circle cx="22" cy="22" r="19.5" stroke="var(--gold-primary)" stroke-opacity="0.35" stroke-width="0.9"/>
-                  <circle cx="22" cy="22" r="14" fill="#0d0b10" stroke="var(--gold-primary)" stroke-opacity="0.7" stroke-width="1"/>
-                  <path id="moon-lit-path" d="" fill="var(--gold-bright)"/>
-                </svg>
-              </div>
-              <div class="watch-meta">
-                <span class="watch-label" data-i18n="moonLabel">今夜月相</span>
-                <span class="watch-value" id="moon-phase-name">弦月 · Quarter Moon</span>
-              </div>
-            </div>
-
-            <div class="watch-divider" aria-hidden="true"></div>
-
-            <div class="watch-cell watch-cell--center">
-              <span class="watch-label" data-i18n="watchLabel">圣时更漏</span>
-              <span class="watch-value watch-value--accent" id="canonical-hour">MATINS · 子夜守望</span>
-            </div>
-
-            <div class="watch-divider" aria-hidden="true"></div>
-
-            <div class="watch-cell watch-cell--right">
-              <span class="watch-label" data-i18n="yearLabel">纪年</span>
-              <span class="watch-value roman-year-full">ANNO MMXXVI</span>
-            </div>
-          </div>
-
-          <!-- Illuminated Maxim Stage -->
-          <div class="maxim-stage" aria-live="polite">
-            <span class="maxim-counter" id="maxim-counter">I / VII</span>
-            <blockquote class="maxim-quote" id="maxim-quote">
-              <p class="maxim-latin" id="maxim-latin">Solus sed invictus; in silentio acuitur ferrum.</p>
-              <p class="maxim-translation" id="maxim-translation">孤身独行，永不屈服；利刃常于静默中淬锋。</p>
-            </blockquote>
-          </div>
-
-          <!-- Interactive Sculptural Crimson Royal Wax Seal -->
-          <div class="seal-altar">
-            <button type="button" class="wax-seal-btn" id="wax-seal-btn" data-i18n-aria="sealAria" aria-label="启封下一则骑士箴言">
-              <svg class="wax-seal-svg" viewBox="0 0 140 140" fill="none" aria-hidden="true">
-                <defs>
-                  <radialGradient id="wax-body" cx="38%" cy="32%" r="68%">
-                    <stop offset="0%" stop-color="#c93a40"/>
-                    <stop offset="42%" stop-color="#8f1e25"/>
-                    <stop offset="82%" stop-color="#5a1015"/>
-                    <stop offset="100%" stop-color="#3a080c"/>
-                  </radialGradient>
-                  <radialGradient id="wax-inner" cx="62%" cy="65%" r="65%">
-                    <stop offset="0%" stop-color="#a6262e"/>
-                    <stop offset="65%" stop-color="#6c1319"/>
-                    <stop offset="100%" stop-color="#450a0e"/>
-                  </radialGradient>
-                  <linearGradient id="wax-sheen" x1="26" y1="20" x2="112" y2="116" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#f7c8b8" stop-opacity="0.38"/>
-                    <stop offset="40%" stop-color="#f7c8b8" stop-opacity="0"/>
-                    <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
-                  </linearGradient>
-                  <path id="seal-ring-text" d="M 70,70 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
-                </defs>
-
-                <!-- Organic Melted Royal Wax Perimeter -->
-                <path d="M70 8 C84 7 97 11 108 19 C117 26 127 36 130 50 C133 63 133 77 128 90 C123 104 114 115 102 123 C90 130 77 134 62 132 C47 130 33 124 23 113 C13 102 7 87 8 71 C9 56 13 40 22 29 C32 17 53 9 70 8 Z" fill="url(#wax-body)"/>
-                <!-- Soft Raised Melted Wax Lip -->
-                <circle cx="70" cy="70" r="52" stroke="#b5333a" stroke-opacity="0.55" stroke-width="3.2"/>
-                <circle cx="70" cy="70" r="49" fill="url(#wax-inner)" stroke="#3e090d" stroke-width="1.8"/>
-                <circle cx="70" cy="70" r="35" stroke="#d4937a" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 3"/>
-
-                <!-- Circular Embossed Inscription -->
-                <text fill="#e4b39b" fill-opacity="0.58" font-family="Cinzel, serif" font-size="6.4" letter-spacing="2.4">
-                  <textPath href="#seal-ring-text" startOffset="4%">• LONEYKNIGHT • SOLUS SED INVICTUS </textPath>
-                </text>
-
-                <!-- Central Embossed Sword, Star & LK Monogram -->
-                <path d="M70 40 L72.5 64 L70 98 L67.5 64 Z" fill="#e6b89c" fill-opacity="0.65"/>
-                <path d="M56 59 H84" stroke="#e6b89c" stroke-opacity="0.65" stroke-width="2.1" stroke-linecap="round"/>
-                <path d="M70 43 L71.4 47.2 L75.6 48.5 L71.4 49.8 L70 54 L68.6 49.8 L64.4 48.5 L68.6 47.2 Z" fill="#f3d4b8" fill-opacity="0.85"/>
-                <text x="53" y="81" text-anchor="middle" fill="#f0cbb0" fill-opacity="0.82" font-family="Cinzel Decorative, Cinzel, serif" font-size="16" font-weight="700">L</text>
-                <text x="87" y="81" text-anchor="middle" fill="#f0cbb0" fill-opacity="0.82" font-family="Cinzel Decorative, Cinzel, serif" font-size="16" font-weight="700">K</text>
-
-                <!-- Specular Gloss Overlay -->
-                <circle cx="70" cy="70" r="56" fill="url(#wax-sheen)"/>
-              </svg>
-            </button>
-            <p class="seal-hint" data-i18n="sealHint">轻触绯红火漆印章，启封下一则骑士箴言</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Optional Future Sections Container (STRICTLY hidden & empty until user adds articles or repos) -->
-    <div id="optional-archives" hidden></div>
-
-    <!-- ==========================================================
-         SECTION IV : GATE OF THE KEEP
-         ========================================================== -->
-    <section class="section section--gate" id="gate" aria-labelledby="gate-heading">
-      <div class="container container--narrow">
-        <div class="gate-card reveal">
-          <div class="gate-finial" aria-hidden="true">
-            <svg viewBox="0 0 80 42" fill="none">
-              <path d="M40 2 L43.5 14 L55 18 L43.5 22 L40 34 L36.5 22 L25 18 L36.5 14 Z" fill="var(--gold-bright)"/>
-              <path d="M2 18 H21 M59 18 H78" stroke="var(--gold-primary)" stroke-opacity="0.55" stroke-width="1"/>
-              <path d="M31 36 A11 11 0 0 0 49 36 A9 9 0 0 1 31 36 Z" fill="var(--gold-primary)" fill-opacity="0.8"/>
-            </svg>
-          </div>
-
-          <p class="section-kicker" data-i18n="gateKicker">PORTA</p>
-          <h2 class="section-title" id="gate-heading" data-i18n="gateTitle">更多与联系</h2>
-          <p class="gate-subtitle" data-i18n="gateSubtitle">日常代码实验与开源足迹，皆收录于 GitHub 主页。</p>
-
-          <div class="gate-actions">
-            <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer" class="knight-btn knight-btn--primary">
-              <span class="knight-btn-inner" data-i18n="gateGithubBtn">前往 GitHub</span>
-            </a>
-            <button type="button" class="knight-btn knight-btn--ghost" id="copy-handle-btn">
-              <span class="knight-btn-inner" data-i18n="gateCopyBtn">复制 ID</span>
-            </button>
-          </div>
-        </div>
+        <div class="repos-grid" id="repos-grid"></div>
       </div>
     </section>
   </main>
 
-  <!-- Dignified Gothic Footer -->
   <footer class="site-footer">
-    <div class="footer-rule" aria-hidden="true"></div>
-    <p class="footer-crest">
-      <span>LONEYKNIGHT</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span>SOLUS SED INVICTUS</span>
-      <span class="footer-sep" aria-hidden="true">✦</span>
-      <span class="roman-year-full">ANNO MMXXVI</span>
-    </p>
+    <div class="wrap footer-inner">
+      <span class="footer-sign">
+        <svg class="wb-star-px" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="0" width="1" height="7" fill="currentColor"/>
+          <rect x="0" y="3" width="7" height="1" fill="currentColor"/>
+          <rect x="2" y="2" width="3" height="3" fill="currentColor"/>
+        </svg>
+        <span>LONEYKNIGHT</span>
+        <span>·</span>
+        <span data-i18n="footerTagline">2026</span>
+      </span>
+      <div class="footer-links">
+        <a href="https://github.com/LoneyKnight" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button type="button" data-copy-id data-i18n="copyId">复制 ID</button>
+      </div>
+    </div>
   </footer>
 
-  <!-- Refined Medieval Notification Toast -->
-  <div class="parchment-toast" id="parchment-toast" role="status" aria-live="polite" hidden></div>
+  <!-- Full-Screen Pixel Inspection Lightbox -->
+  <div class="px-lightbox" id="px-lightbox" role="dialog" aria-modal="true" hidden>
+    <div class="px-lightbox-bar">
+      <span id="px-lightbox-title">Preview</span>
+      <div class="px-lightbox-actions">
+        <button type="button" class="px-btn" id="px-lightbox-pixel">FILTER: NEAREST (1:1)</button>
+        <button type="button" class="px-btn px-btn--rust" id="px-lightbox-close">ESC · 关闭</button>
+      </div>
+    </div>
+    <div class="px-lightbox-frame">
+      <img id="px-lightbox-img" alt="">
+    </div>
+  </div>
+
+  <!-- Workbench Notification Toast -->
+  <div class="wb-toast" id="wb-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="./js/site-data.js"></script>
-  <script src="./js/atmosphere.js"></script>
   <script src="./js/main.js"></script>
 </body>
 </html>
